@@ -1,0 +1,2232 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TAI AGE 2026 · Centro de Mando</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .recall-hidden {
+      filter: blur(7px);
+      user-select: none;
+      cursor: pointer;
+      transition: filter 0.2s ease, opacity 0.2s ease;
+      opacity: 0.6;
+    }
+    .recall-hidden:hover { opacity: 0.88; }
+    .recall-revealed {
+      filter: blur(0);
+      cursor: pointer;
+      transition: filter 0.2s ease;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.6); }
+    @media (max-width: 767px) {
+      main { padding-bottom: 5.5rem; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-indigo-500 selection:text-white transition-colors duration-200">
+
+  <!-- ==================== CABECERA FIJA ==================== -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Marca -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-500 flex items-center justify-center text-white font-extrabold text-sm shadow-sm shrink-0">
+            TAI
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">TAI AGE 2026 · Centro de Mando</h1>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30">
+                Perfil IV · II+IV
+              </span>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+              <span class="truncate">BOE-A-2026-24839 · Perfil IV: Bloques II + IV</span>
+              <span id="sync-status-badge" class="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Conectando...
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Métricas y controles -->
+        <div class="flex items-center gap-1.5 sm:gap-2.5">
+          <!-- Cuenta atrás -->
+          <button id="btn-edit-exam-date" title="Cambiar fecha de examen" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-xs transition">
+            <span class="text-slate-500 dark:text-slate-400 hidden sm:inline">Examen:</span>
+            <span id="header-days-left" class="font-bold text-indigo-600 dark:text-indigo-400">-- d</span>
+          </button>
+
+          <!-- Racha -->
+          <div id="header-streak-badge" class="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-bold">
+            🔥 0 d
+          </div>
+
+          <!-- Progreso global -->
+          <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <div class="w-20 h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+              <div id="header-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <span id="header-progress-pct" class="text-xs font-bold text-slate-700 dark:text-slate-200">0%</span>
+          </div>
+
+          <!-- Exportar / Importar / Tema -->
+          <div class="flex items-center gap-1">
+            <button id="btn-export-json" title="Exportar copia JSON (iCloud/Local)" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 transition" aria-label="Exportar JSON">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            </button>
+            <label title="Importar copia JSON" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer" aria-label="Importar JSON">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              <input id="input-import-json" type="file" accept=".json" class="hidden" />
+            </label>
+            <button id="btn-toggle-theme" title="Cambiar modo oscuro/claro" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 transition" aria-label="Cambiar tema">
+              <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+              <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navegación ESCRITORIO -->
+      <nav class="hidden md:flex items-center gap-1 mt-2.5 pt-2 border-t border-slate-200/70 dark:border-slate-800/70" id="desktop-nav">
+        <button data-tab="hoy" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">📅 Hoy (3h)</button>
+        <button data-tab="temario" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">📚 Temario y Agenda 1-3-7-16-35</button>
+        <button data-tab="errores" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">🎯 Errores_TAI</button>
+        <button data-tab="chuletas" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">⚡ Chuletas y Active Recall</button>
+        <button data-tab="simulacros" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">⏱️ Simulacros y Supuestos</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-6">
+
+    <!-- ==================== PESTAÑA 1: HOY ==================== -->
+    <section id="tab-hoy" class="tab-panel space-y-5">
+      <!-- Barra superior de Hoy + Modo 15 min -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 id="hoy-fecha-titulo" class="text-lg font-bold capitalize">Hoy</h2>
+            <span id="hoy-racha-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+              🔥 Racha: 0 días
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Plan Perfil IV (Opción A) · L–S 3 h/día (18–20 h/sem) · Regla ≥40 % práctica semanal · Domingos: descanso/colchón.</p>
+        </div>
+        <button id="btn-open-15min" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white text-xs sm:text-sm font-bold shadow-md shadow-indigo-500/20 transition">
+          ⚡ Modo Tiempo Muerto (15 min)
+        </button>
+      </div>
+
+      <!-- Plan del Día -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Plan del Día</span>
+            <span id="hoy-plan-fase" class="text-xs px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold"></span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <label class="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
+              Inicio:
+              <input id="input-start-date" type="date" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs" />
+            </label>
+            <button id="btn-delay-day" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 dark:bg-amber-500/20 dark:hover:bg-amber-500/30 text-amber-800 dark:text-amber-300 font-semibold transition">
+              Me retrasé 1 día (+1)
+            </button>
+            <button id="btn-advance-day" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold transition">
+              Adelantar (-1)
+            </button>
+          </div>
+        </div>
+
+        <div id="hoy-topic-container"></div>
+      </div>
+
+      <!-- 4 Bloques de Rutina -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Bloque A -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <input type="checkbox" id="chk-block-A" class="w-5 h-5 rounded text-indigo-600 focus:ring-indigo-500 cursor-pointer" />
+                <div>
+                  <h3 class="text-sm font-bold">Bloque A · Práctica Supuesto IV (30 min)</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">15m cálculo en papel (subnetting/RAID) + 15m consola real VM / casos II+IV.</p>
+                </div>
+              </div>
+              <span class="mono text-lg font-bold text-indigo-600 dark:text-indigo-400 shrink-0" id="timer-display-A">30:00</span>
+            </div>
+
+            <!-- Desplegable Reto Rápido Subnetting / RAID -->
+            <div class="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+              <button id="btn-toggle-quick-drill" class="w-full flex items-center justify-between px-3 py-2 bg-slate-50 dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-800/70 text-xs font-semibold text-indigo-600 dark:text-indigo-400 transition">
+                <span>🎯 Comprobar ejercicio rápido (Subnetting / RAID)</span>
+                <span id="drill-chevron">▾</span>
+              </button>
+              <div id="quick-drill-panel" class="hidden p-3 bg-slate-50/60 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 space-y-2.5 text-xs">
+                <div class="flex items-center gap-1.5">
+                  <button onclick="generateQuickDrill('subnet')" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-semibold">Nuevo Subnetting</button>
+                  <button onclick="generateQuickDrill('raid')" class="px-2.5 py-1 rounded-lg bg-cyan-600 text-white font-semibold">Nuevo RAID</button>
+                </div>
+                <div id="quick-drill-question" class="font-semibold text-slate-800 dark:text-slate-200"></div>
+                <div id="quick-drill-answer-box" class="hidden p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 mono text-[11px] space-y-1"></div>
+                <button id="btn-reveal-drill" onclick="document.getElementById('quick-drill-answer-box').classList.toggle('hidden')" class="hidden text-indigo-600 dark:text-indigo-400 font-bold">👁️ Ver / Ocultar corrección</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+            <button onclick="toggleBlockTimer('A')" id="btn-timer-A" class="flex-1 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">Iniciar</button>
+            <button onclick="resetBlockTimer('A', 30)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold transition">Reiniciar</button>
+          </div>
+        </div>
+
+        <!-- Bloque B -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <input type="checkbox" id="chk-block-B" class="w-5 h-5 rounded text-indigo-600 focus:ring-indigo-500 cursor-pointer" />
+                <div>
+                  <h3 class="text-sm font-bold">Bloque B · Estudio Profundo (90 min)</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Pretest frío (10m) → Lectura según nivel + VM (60m) → Pon a prueba -1/3 (20m).</p>
+                </div>
+              </div>
+              <span class="mono text-lg font-bold text-indigo-600 dark:text-indigo-400 shrink-0" id="timer-display-B">90:00</span>
+            </div>
+            <!-- 3 sub-temporizadores rápidos -->
+            <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+              <button onclick="setBlockBSubtimer(10, 1)" id="subbtn-B-1" class="px-2 py-1.5 rounded-lg bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-semibold transition">1. Pretest (10m)</button>
+              <button onclick="setBlockBSubtimer(60, 2)" id="subbtn-B-2" class="px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold transition">2. Lectura+VM (60m)</button>
+              <button onclick="setBlockBSubtimer(20, 3)" id="subbtn-B-3" class="px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold transition">3. Test -1/3 (20m)</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+            <button onclick="toggleBlockTimer('B')" id="btn-timer-B" class="flex-1 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">Iniciar</button>
+            <button onclick="resetBlockTimer('B', 90)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold transition">Reiniciar (90m)</button>
+          </div>
+        </div>
+
+        <!-- Bloque C -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <input type="checkbox" id="chk-block-C" class="w-5 h-5 rounded text-indigo-600 focus:ring-indigo-500 cursor-pointer" />
+                <div>
+                  <h3 class="text-sm font-bold">Bloque C · Repasos Espaciados (45 min)</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Día 7 («Lo que más cae» n.3), Día 16 (Errores_TAI) y Día 35 (cruce de temas).</p>
+                </div>
+              </div>
+              <span class="mono text-lg font-bold text-indigo-600 dark:text-indigo-400 shrink-0" id="timer-display-C">45:00</span>
+            </div>
+            <div id="hoy-due-reviews" class="mt-3 space-y-1.5 max-h-40 overflow-y-auto pr-1"></div>
+          </div>
+          <div class="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+            <button onclick="toggleBlockTimer('C')" id="btn-timer-C" class="flex-1 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">Iniciar</button>
+            <button onclick="resetBlockTimer('C', 45)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold transition">Reiniciar</button>
+          </div>
+        </div>
+
+        <!-- Bloque D -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <input type="checkbox" id="chk-block-D" class="w-5 h-5 rounded text-indigo-600 focus:ring-indigo-500 cursor-pointer" />
+                <div>
+                  <h3 class="text-sm font-bold">Bloque D · Errores_TAI y Cierre (15 min)</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Registra fallos del día y cierra la sesión para sumar tu racha.</p>
+                </div>
+              </div>
+              <span class="mono text-lg font-bold text-indigo-600 dark:text-indigo-400 shrink-0" id="timer-display-D">15:00</span>
+            </div>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <button onclick="switchTab('errores')" class="px-3 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 dark:bg-rose-500/20 dark:hover:bg-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-semibold transition">
+                + Registrar fallo en Errores_TAI
+              </button>
+              <button id="btn-close-today" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+                ✓ Cerrar sesión de hoy
+              </button>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+            <button onclick="toggleBlockTimer('D')" id="btn-timer-D" class="flex-1 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">Iniciar</button>
+            <button onclick="resetBlockTimer('D', 15)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold transition">Reiniciar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PESTAÑA 2: TEMARIO Y AGENDA ==================== -->
+    <section id="tab-temario" class="tab-panel hidden space-y-4">
+      <!-- Barra de recursos oficiales rápidos -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm">
+        <div class="flex items-center gap-2 overflow-x-auto pb-0.5 text-xs">
+          <span class="font-bold text-slate-500 dark:text-slate-400 shrink-0">Recursos oficiales:</span>
+          <a href="https://mareosdeungeek.es/tai-estrategia-examen/" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-semibold whitespace-nowrap hover:underline">🎯 Estrategia</a>
+          <a href="https://mareosdeungeek.es/tai-plan-de-estudio/" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-semibold whitespace-nowrap hover:underline">📅 Plan de estudio</a>
+          <a href="https://mareosdeungeek.es/tai-sp-iv-supuesto-guiado/" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 font-semibold whitespace-nowrap hover:underline">🛠️ Supuesto guiado SP-IV</a>
+          <a href="https://mareosdeungeek.es/tai-chuletario-expres/" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold whitespace-nowrap hover:underline">⚡ Chuletario exprés</a>
+          <a href="https://mareosdeungeek.es/tai-anexo-preguntas-oficiales/" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 font-semibold whitespace-nowrap hover:underline">📝 Anexo preguntas</a>
+          <a href="https://sede.inap.gob.es/es/procedimientos-y-servicios/seleccion/procesos-selectivos-de-cuerpos-y-escalas-generales/cuerpo-de-tecnicos-auxiliares-de-informatica-de-la-administracion-del-estado-ingreso-libre-convocatoria-2025" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold whitespace-nowrap hover:underline">🏛️ Sede INAP</a>
+        </div>
+      </div>
+
+      <!-- Filtros -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-bold">Temario Oficial (34 temas · Perfil IV Opción A) y Agenda 1-3-7-16-35</h2>
+          <div id="temario-stats-summary" class="text-xs text-slate-500 dark:text-slate-400"></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+          <input id="filter-topic-search" type="text" placeholder="Buscar tema o epígrafe..." class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <select id="filter-topic-phase" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+            <option value="all">Todas las Fases (1–4)</option>
+            <option value="1">Fase 1 · A fondo (Sem 1–3)</option>
+            <option value="2">Fase 2 · Estudio (Sem 3–7)</option>
+            <option value="3">Fase 3 · Exprés Técnicos (Sem 7–9)</option>
+            <option value="4">Fase 4 · Bloque I (Sem 9–11)</option>
+          </select>
+          <select id="filter-topic-block" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+            <option value="all">Todos los Bloques</option>
+            <option value="IV">Bloque IV</option>
+            <option value="II">Bloque II</option>
+            <option value="III">Bloque III</option>
+            <option value="I">Bloque I</option>
+          </select>
+          <select id="filter-topic-status" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+            <option value="all">Todos los Estados</option>
+            <option value="none">⚪ Sin empezar</option>
+            <option value="studying">🔴 En estudio</option>
+            <option value="reviewing">🟡 En repaso</option>
+            <option value="mastered">🟢 Dominado</option>
+          </select>
+          <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium cursor-pointer">
+            <input id="filter-topic-new2026" type="checkbox" class="rounded text-indigo-600" />
+            Solo «Nuevo 2026»
+          </label>
+        </div>
+      </div>
+
+      <!-- Lista de 34 temas -->
+      <div id="temario-list" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== PESTAÑA 3: ERRORES_TAI ==================== -->
+    <section id="tab-errores" class="tab-panel hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+        <h2 class="text-base font-bold mb-3">Añadir fallo a Errores_TAI</h2>
+        <form id="form-add-error" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Tema</label>
+            <select id="err-topic" required class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Concepto</label>
+            <input id="err-concept" type="text" required placeholder="Ej. Puerto SSH en scp vs ssh" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">La trampa / Qué confundí</label>
+            <textarea id="err-trap" rows="2" required placeholder="Ej. Puse -p 2200 en scp en lugar de -P mayúscula" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Regla exacta</label>
+            <textarea id="err-rule" rows="2" required placeholder="Ej. En ssh es -p minúscula; en scp es -P mayúscula (-p preserva tiempos)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></textarea>
+          </div>
+          <div class="md:col-span-2 flex justify-end">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">+ Guardar error</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+            <button id="btn-err-subtab-active" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 shadow-sm">Activos (<span id="count-err-active">0</span>)</button>
+            <button id="btn-err-subtab-mastered" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400">Superados (<span id="count-err-mastered">0</span>)</button>
+          </div>
+          <button id="btn-copy-notebooklm" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+            📋 Copiar para NotebookLM / Chat
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="filter-err-search" type="text" placeholder="Buscar en errores..." class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          <select id="filter-err-block" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+            <option value="all">Todos los bloques</option>
+            <option value="IV">Bloque IV</option>
+            <option value="II">Bloque II</option>
+            <option value="III">Bloque III</option>
+            <option value="I">Bloque I</option>
+          </select>
+          <select id="filter-err-topic" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+            <option value="all">Todos los temas</option>
+          </select>
+        </div>
+
+        <div id="errores-list" class="space-y-2.5 pt-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PESTAÑA 4: CHULETAS Y ACTIVE RECALL ==================== -->
+    <section id="tab-chuletas" class="tab-panel hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold">Chuletas y Active Recall</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Activa el Modo Repaso para ocultar la columna derecha y revelar cada fila al tocarla.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-toggle-recall" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
+              👁️ Modo Repaso: OFF
+            </button>
+            <button id="btn-recall-reveal-all" class="hidden px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Revelar todo</button>
+            <button id="btn-recall-hide-all" class="hidden px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Ocultar todo</button>
+          </div>
+        </div>
+
+        <input id="filter-chuleta-search" type="text" placeholder="Buscar puerto, comando, código HTTP, RAID, CCN-CERT, normativa..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1" id="chuletas-subtabs">
+          <button data-chuleta="puertos" class="chuleta-tab px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap">1. Puertos</button>
+          <button data-chuleta="osi" class="chuleta-tab px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap">2. OSI vs TCP/IP</button>
+          <button data-chuleta="subnetting" class="chuleta-tab px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap">3. Subnetting + Calc</button>
+          <button data-chuleta="comandos" class="chuleta-tab px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap">4. 7 Plataformas + CPS</button>
+          <button data-chuleta="http" class="chuleta-tab px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap">5. HTTP y Métodos</button>
+          <button data-chuleta="raid" class="chuleta-tab px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap">6. RAID / Wi-Fi / B2 / CCN</button>
+          <button data-chuleta="normativa" class="chuleta-tab px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap">7. Normativa Bloque I</button>
+        </div>
+      </div>
+
+      <div id="chuleta-content" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== PESTAÑA 5: SIMULACROS Y SUPUESTOS ==================== -->
+    <section id="tab-simulacros" class="tab-panel hidden space-y-5">
+      <!-- Cronómetro Táctico Dual -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold">⏱️ Cronómetro Táctico Dual de Examen</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Aviso sonoro automático al cambiar de tramo.</p>
+          </div>
+          <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+            <button id="btn-mode-supuesto" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 shadow-sm">Supuesto (45 min · 6 tramos)</button>
+            <button id="btn-mode-completo" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400">Completo (120 min · 4 tramos)</button>
+          </div>
+        </div>
+
+        <!-- Paso 0 Obligatorio -->
+        <label class="flex items-start gap-2.5 p-3 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-300 dark:border-rose-500/40 cursor-pointer">
+          <input id="chk-paso-0" type="checkbox" class="mt-0.5 w-4 h-4 rounded text-rose-600 focus:ring-rose-500" />
+          <span class="text-xs font-bold text-rose-800 dark:text-rose-200">
+            ⚠️ PASO 0 OBLIGATORIO: He marcado el Supuesto II+IV en la hoja de respuestas. (Sin marcarlo, la segunda parte no se corrige).
+          </span>
+        </label>
+
+        <div class="flex flex-col md:flex-row items-center justify-between gap-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+          <div class="text-center md:text-left">
+            <div id="exam-segment-label" class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Tramo 1 · Lectura y subrayado</div>
+            <div id="exam-timer-display" class="mono text-4xl sm:text-5xl font-extrabold tracking-tight mt-1">45:00</div>
+            <div id="exam-segment-remaining" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Restante en este tramo: 04:00</div>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <button id="btn-exam-start" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">Iniciar Cronómetro</button>
+            <button id="btn-exam-next-seg" class="px-3.5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition">Siguiente tramo →</button>
+            <button id="btn-exam-reset" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold transition">Reiniciar</button>
+          </div>
+        </div>
+
+        <div id="exam-segments-list" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2"></div>
+      </div>
+
+      <!-- Calculadora Oficial INAP + Gráfica -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold">🧮 Calculadora Oficial INAP (A − E/3)</h3>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-semibold">Descarte: 1 opt = +0,11 · 2 opt = +0,33</span>
+          </div>
+
+          <form id="form-add-sim" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Nombre / Hito</label>
+                <input id="sim-name" type="text" required placeholder="Ej. Oficial INAP 2024 Acceso Libre" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Modalidad</label>
+                <select id="sim-type" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                  <option value="supuesto">Supuesto (20 preg. · corte 9,67)</option>
+                  <option value="test">Test (80 preg. · corte 24,00)</option>
+                  <option value="completo">Completo (Test 80 + Supuesto 20)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Campos Parte 1 (Supuesto o Test) -->
+            <div id="sim-part1-fields" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div>
+                <label id="lbl-sim-r1" class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Aciertos</label>
+                <input id="sim-right" type="number" min="0" max="80" value="13" required class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Errores</label>
+                <input id="sim-wrong" type="number" min="0" max="80" value="4" required class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">En blanco</label>
+                <input id="sim-blank" type="number" min="0" max="80" value="3" required class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-xs text-slate-500 dark:text-slate-400">Corte</label>
+                  <button type="button" id="btn-cutoff-disc" class="text-[10px] text-indigo-600 dark:text-indigo-400 font-bold hover:underline" title="Cupo discapacidad: 6,00">Disc. 6,00</button>
+                </div>
+                <input id="sim-cutoff" type="number" step="0.01" value="9.67" required class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+              </div>
+            </div>
+
+            <!-- Campos Parte 2 (Solo visible en Completo: Supuesto 20) -->
+            <div id="sim-part2-fields" class="hidden pt-2 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
+              <div class="text-[11px] font-bold text-cyan-600 dark:text-cyan-400">2.ª Parte · Supuesto Práctico (20 preg.)</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div>
+                  <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Aciertos Sup.</label>
+                  <input id="sim-right2" type="number" min="0" max="20" value="13" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Errores Sup.</label>
+                  <input id="sim-wrong2" type="number" min="0" max="20" value="4" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Blanco Sup.</label>
+                  <input id="sim-blank2" type="number" min="0" max="20" value="3" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Corte Sup.</label>
+                  <input id="sim-cutoff2" type="number" step="0.01" value="9.67" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+                </div>
+              </div>
+            </div>
+
+            <div id="sim-live-preview" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1.5 text-xs"></div>
+
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
+              + Guardar resultado en historial
+            </button>
+          </form>
+        </div>
+
+        <!-- Gráfica Evolución -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="text-sm font-bold">📈 Evolución sobre 50 (Corte = 25,00)</h3>
+            <select id="filter-chart-type" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+              <option value="supuesto">Supuestos (20)</option>
+              <option value="test">Tests (80)</option>
+            </select>
+          </div>
+          <div id="sim-chart-container" class="w-full h-56 flex items-center justify-center bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 p-2"></div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">
+            Valor por acierto extra sobre el corte (2025): <strong class="text-cyan-600 dark:text-cyan-400">+2,42 pts en Supuesto</strong> vs <strong>+0,45 pts en Test</strong> (~5,4× más).
+          </p>
+        </div>
+      </div>
+
+      <!-- Hitos Oficiales + Historial -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+        <h3 class="text-sm font-bold">🏁 Hitos Oficiales en Orden Real (Plan Perfil IV)</h3>
+        <div id="sim-milestones-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+
+        <h3 class="text-sm font-bold pt-3 border-t border-slate-200 dark:border-slate-800">📜 Historial de Simulacros Registrados</h3>
+        <div id="sim-history-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== NAVEGACIÓN INFERIOR MÓVIL ==================== -->
+  <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-1 py-1.5 grid grid-cols-5 gap-1">
+    <button data-tab="hoy" class="nav-btn-mob flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold"><span class="text-base">📅</span><span>Hoy</span></button>
+    <button data-tab="temario" class="nav-btn-mob flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold"><span class="text-base">📚</span><span>Temario</span></button>
+    <button data-tab="errores" class="nav-btn-mob flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold"><span class="text-base">🎯</span><span>Errores</span></button>
+    <button data-tab="chuletas" class="nav-btn-mob flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold"><span class="text-base">⚡</span><span>Chuletas</span></button>
+    <button data-tab="simulacros" class="nav-btn-mob flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold"><span class="text-base">⏱️</span><span>Simulacros</span></button>
+  </nav>
+
+  <!-- ==================== MODAL MODO TIEMPO MUERTO (15 MIN) ==================== -->
+  <div id="modal-15min" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
+    <div class="max-w-3xl mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-800 bg-gradient-to-r from-indigo-600 to-cyan-600 text-white">
+        <div>
+          <h2 class="text-base font-bold">⚡ Modo Tiempo Muerto (15 min)</h2>
+          <p class="text-xs text-indigo-100">Día 3 Flashcards · 5 Errores al azar · Consulta exprés móvil</p>
+        </div>
+        <button id="btn-close-15min" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 transition font-bold text-sm">✕</button>
+      </div>
+
+      <div class="p-4 space-y-5">
+        <!-- Sec 1: Día 3 + Flashcards -->
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold">1. Día 3 · Flashcards</h3>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-toggle-add-fc" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">+ Añadir</button>
+              <label class="px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-semibold cursor-pointer">
+                📥 Importar Anki .txt
+                <input id="input-import-anki" type="file" accept=".txt,.csv" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <div id="day3-pending-badges" class="flex flex-wrap gap-1.5"></div>
+
+          <form id="form-add-fc" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <input id="fc-q" type="text" required placeholder="Pregunta (frente)" class="px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+            <input id="fc-a" type="text" required placeholder="Respuesta (reverso)" class="px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+            <div class="sm:col-span-2 flex justify-end">
+              <button type="submit" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">Guardar tarjeta</button>
+            </div>
+          </form>
+
+          <div id="fc-viewer" class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-center space-y-3 cursor-pointer select-none">
+            <div class="flex items-center justify-between text-[11px] text-slate-500">
+              <span id="fc-badge" class="px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-semibold">TAI 2026</span>
+              <span id="fc-counter">1 / 15</span>
+            </div>
+            <div id="fc-question" class="text-sm sm:text-base font-bold py-2"></div>
+            <div id="fc-answer" class="hidden text-xs sm:text-sm text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/10 p-3 rounded-xl border border-emerald-200 dark:border-emerald-500/30"></div>
+            <p class="text-[11px] text-slate-400">Toca la tarjeta para girar y ver la respuesta</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-fc-again" class="py-2 rounded-xl bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-xs font-bold">↺ Repasar luego</button>
+            <button id="btn-fc-know" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">✓ Lo sé →</button>
+          </div>
+        </div>
+
+        <!-- Sec 2: 5 Errores al azar -->
+        <div class="space-y-2.5 pt-3 border-t border-slate-200 dark:border-slate-800">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold">2. 5 Errores activos al azar</h3>
+            <button id="btn-refresh-random-err" class="text-xs text-indigo-600 dark:text-indigo-400 font-semibold">↻ Mezclar</button>
+          </div>
+          <div id="random-5-errors" class="space-y-2"></div>
+        </div>
+
+        <!-- Sec 3: Consulta exprés -->
+        <div class="space-y-2.5 pt-3 border-t border-slate-200 dark:border-slate-800">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold">3. Consulta exprés</h3>
+            <select id="select-15min-table" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+              <option value="puertos">Puertos clave</option>
+              <option value="osi">Capas OSI</option>
+              <option value="subnetting">Máscaras IPv4 (/24–/30)</option>
+            </select>
+          </div>
+          <div id="quick-15min-table" class="overflow-x-auto max-h-48 rounded-xl border border-slate-200 dark:border-slate-800"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDITAR FECHA DE EXAMEN -->
+  <div id="modal-exam-date" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+      <h3 class="text-sm font-bold">Configurar Fecha Estimada del Examen</h3>
+      <p class="text-xs text-slate-500">Por defecto: 22 de mayo de 2027 (confirmar en la sede del INAP).</p>
+      <input id="input-exam-date-modal" type="date" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+      <div class="flex justify-end gap-2">
+        <button id="btn-cancel-exam-date" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Cancelar</button>
+        <button id="btn-save-exam-date" class="px-4 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-20 md:bottom-6 right-4 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-lg transition-all"></div>
+
+  <!-- ==================== SCRIPT PRINCIPAL + FIREBASE ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== 34 TEMAS OFICIALES · PERFIL IV OPCIÓN A ====================
+    const SYLLABUS_DATA = [
+      // FASE 1 · A fondo (Semanas 1–3 · 7 temas Bloque IV)
+      { code: "B4-T01", title: "Administración del SO", block: "IV", phase: 1, level: "A fondo", days: 3, avg: "8,0", sup4Avg: "6,4", isNew2026: false, newDetail: "", url: "https://mareosdeungeek.es/tai-b4-t01-administracion-so/", points: ["Comandos de red en Linux/RHEL (ip, ss, nc, scp)", "Comandos net y PowerShell en Windows", "Ficheros, directorios, tar y tail -f", "Permisos chmod / chown", "systemd (systemctl / journalctl) e IIS"] },
+      { code: "B4-T07", title: "TCP/IP y OSI", block: "IV", phase: 1, level: "A fondo", days: 3, avg: "6,4", sup4Avg: "3,2", isNew2026: false, newDetail: "", url: "https://mareosdeungeek.es/tai-b4-t07-tcp-ip-osi/", points: ["Subnetting IPv4 y VLSM en papel (15 preg.)", "Direccionamiento IPv6 (::1, fe80::/10, fc00::/7, ff00::/8)", "Modelo OSI (F-E-R-T-S-P-A) vs TCP/IP y PDUs", "Clases IPv4, RFC 1918, APIPA y puertos bien conocidos"] },
+      { code: "B4-T05", title: "Seguridad de los SI y CPD", block: "IV", phase: 1, level: "A fondo", days: 3, avg: "6,0", sup4Avg: "1,6", isNew2026: false, newDetail: "", url: "https://mareosdeungeek.es/tai-b4-t05-seguridad-cpd/", points: ["Algoritmos de cifrado simétrico/asimétrico y hash", "Herramientas del CCN-CERT (PILAR, INES, LUCIA, CLARA, REYES, SAT)", "Estándar TIA-942 y CPD (Tiers I–IV)", "Tipos de ataque, malware y control remoto (RDP/VNC/SSH)"] },
+      { code: "B4-T03", title: "Correo, contenedores, microservicios y nube", block: "IV", phase: 1, level: "A fondo", days: 2, avg: "4,6", sup4Avg: "2,6", isNew2026: true, newDetail: "Cloud computing (NIST, IaaS/PaaS/SaaS, despliegues)", url: "https://mareosdeungeek.es/tai-b4-t03-correo-contenedores/", points: ["Comandos Docker (run -p HOST:CONT, ps, kill, logs, rm)", "Puertos y protocolos de correo (SMTP 25/587/465, POP3, IMAP, STARTTLS)", "Kubernetes y microservicios", "Cloud computing (3.6.O–Q, Nuevo 2026)"] },
+      { code: "B4-T09", title: "Seguridad en redes y VPN", block: "IV", phase: 1, level: "A fondo", days: 2, avg: "4,6", sup4Avg: "3,0", isNew2026: false, newDetail: "", url: "https://mareosdeungeek.es/tai-b4-t09-seguridad-redes-vpn/", points: ["Protocolos VPN (IPsec, WireGuard, OpenVPN, SSL/TLS)", "Firewall de Windows (netsh advfirewall) y firewalld (firewall-cmd)", "DMZ, proxy, IDS/IPS, WAF y portal cautivo", "Acceso remoto seguro (SSH, puertos y claves)"] },
+      { code: "B4-T02", title: "Administración de BD, backup y virtualización", block: "IV", phase: 1, level: "A fondo", days: 2, avg: "4,2", sup4Avg: "1,4", isNew2026: false, newDetail: "", url: "https://mareosdeungeek.es/tai-b4-t02-bd-backup-virtualizacion/", points: ["Copias de seguridad (completa/incremental/diferencial y regla 3-2-1)", "Virtualización e hipervisores (Tipo 1 y 2)", "Administración de Oracle y SQL Server", "Cintas LTO, VTL y LVM"] },
+      { code: "B4-T10", title: "Redes locales", block: "IV", phase: 1, level: "A fondo", days: 2, avg: "4,0", sup4Avg: "1,6", isNew2026: false, newDetail: "", url: "https://mareosdeungeek.es/tai-b4-t10-redes-locales/", points: ["VLAN y 802.1Q en Cisco IOS (switchport, ip helper-address)", "Topologías y tipos de red", "PoE (802.3af/at/bt)", "Ethernet, RSTP (802.1w), MACsec (802.1AE) y CSMA/CD vs CSMA/CA"] },
+
+      // FASE 2 · Estudio (Semanas 3–7 · 11 temas B2, resto B4 y B3 fuerte)
+      { code: "B2-T02", title: "Periféricos y almacenamiento", block: "II", phase: 2, level: "Estudio", days: 2, avg: "3,8", sup4Avg: "", isNew2026: true, newDetail: "Elementos de videoconferencia (2.6.J–L)", url: "https://mareosdeungeek.es/tai-b2-t02-perifericos-almacenamiento/", points: ["Niveles RAID (mínimo discos, capacidad neta y fallos tolerados)", "USB4, Thunderbolt y HDMI 2.1", "Interfaces SATA/SAS/M.2 y HDD/SSD", "Impresión (IPP) y escáneres", "Videoconferencia: SIP, H.245 y caso práctico (Nuevo 2026)"] },
+      { code: "B4-T04", title: "Administración de LAN y monitorización", block: "IV", phase: 2, level: "Estudio", days: 2, avg: "3,8", sup4Avg: "2,0", isNew2026: false, newDetail: "", url: "https://mareosdeungeek.es/tai-b4-t04-lan-usuarios-monitorizacion/", points: ["SNMP (v1/v2c/v3, MIB, puertos 161/162)", "Active Directory, GPO y cmdlets PowerShell AD", "Herramientas de monitorización (Zabbix, Nagios, Prometheus, Grafana)", "BYOD y MDM"] },
+      { code: "B2-T04", title: "Sistemas operativos", block: "II", phase: 2, level: "Estudio", days: 2, avg: "3,6", sup4Avg: "", isNew2026: false, newDetail: "", url: "https://mareosdeungeek.es/tai-b2-t04-sistemas-operativos/", points: ["Android (arquitectura, kernel, HAL y versión vigente)", "Procesos, hilos y planificación de CPU", "Conceptos básicos de UNIX/Linux y sistemas de ficheros", "iOS, macOS y Windows (últimas versiones estables)"] },
+      { code: "B4-T06", title: "Comunicaciones y redes inalámbricas", block: "IV", phase: 2, level: "Estudio", days: 2, avg: "3,4", sup4Avg: "1,0", isNew2026: false, newDetail: "", url: "https://mareosdeungeek.es/tai-b4-t06-comunicaciones-inalambricas/", points: ["Estándares Wi-Fi 802.11 (802.11ax = Wi-Fi 6, be = Wi-Fi 7)", "Seguridad Wi-Fi (WEP, WPA2, WPA3, WPS)", "Cableado par trenzado Cat 3–Cat 8 y fibra óptica", "Bluetooth, LPWAN y redes móviles 2G–5G"] },
+      { code: "B3-T05", title: "Java EE/Jakarta EE y .NET", block: "III", phase: 2, level: "Estudio", days: 2, avg: "7,4", sup4Avg: "", isNew2026: false, newDetail: "", url: "https://mareosdeungeek.es/tai-b3-t05-java-dotnet/", points: ["API estándar Java SE y Java para XML", "Spring Boot y Maven (pom.xml)", "Sintaxis C# y .NET 10", "NuGet y CLI dotnet (dotnet package add)"] },
+      { code: "B3-T07", title: "Aplicaciones web (HTML, CSS, XML, JS)", block: "III", phase: 2, level: "Estudio", days: 2, avg: "8,8", sup4Avg: "", isNew2026: false, newDetail: "", url: "https://mareosdeungeek.es/tai-b3-t07-aplicaciones-web/", points: ["XML bien formado y válido (DTD, XSD, XPath, XSLT)", "JavaScript en navegador (DOM, fetch, eventos)", "HTML5 semántico y CSS3", "Frameworks y lenguajes de servidor (Python, Node, PHP)"] },
+      { code: "B3-T09", title: "Metodologías, pruebas y control de versiones", block: "III", phase: 2, level: "Estudio", days: 2, avg: "6,8", sup4Avg: "", isNew2026: true, newDetail: "CI/CD (9.6.N–O) y Ágil a escala (9.6.M)", url: "https://mareosdeungeek.es/tai-b3-t09-metodologias-pruebas-git/", points: ["Comandos Git (clone, rebase, stash, cherry-pick)", "Frameworks y tipos de pruebas (JUnit, Jest, Selenium, SonarQube)", "Métrica v3, Scrum, Kanban y SAFe (Nuevo 2026)", "Integración continua CI/CD: Jenkins, GitHub Actions (Nuevo 2026)"] },
+      { code: "B4-T08", title: "Internet, HTTP y TLS", block: "IV", phase: 2, level: "Estudio", days: 2, avg: "3,6", sup4Avg: "1,2", isNew2026: false, newDetail: "", url: "https://mareosdeungeek.es/tai-b4-t08-internet-http-tls/", points: ["Códigos de estado HTTP (201, 204, 301–308, 401/403/409/429, 502–504) y métodos", "TLS 1.3 y handshake", "Registros DNS (A, AAAA, CNAME, MX, TXT, PTR, SRV)", "HTTPS, certificados y organismos (IETF, ICANN, W3C)"] },
+      { code: "B3-T03", title: "SQL", block: "III", phase: 2, level: "Estudio", days: 2, avg: "6,0", sup4Avg: "", isNew2026: false, newDetail: "", url: "https://mareosdeungeek.es/tai-b3-t03-sql/", points: ["CREATE TABLE, claves y restricciones", "GROUP BY, HAVING y funciones de agregación", "Consultas SELECT, JOIN y vistas", "Disparadores (triggers), procedimientos y diferencias dialectales"] },
+      { code: "B3-T04", title: "POO, patrones y UML", block: "III", phase: 2, level: "Estudio", days: 2, avg: "4,4", sup4Avg: "", isNew2026: false, newDetail: "", url: "https://mareosdeungeek.es/tai-b3-t04-poo-patrones-uml/", points: ["Diagramas UML 2.5 (clases, secuencia, casos de uso, estados)", "Herencia, polimorfismo, interfaces y principios SOLID", "Patrones de diseño GoF (creacionales, estructurales y comportamiento)"] },
+      { code: "B2-T06", title: "IA, inteligencia de negocio y OLAP", block: "II", phase: 2, level: "Estudio", days: 2, avg: "Nuevo", sup4Avg: "", isNew2026: true, newDetail: "Tema nuevo completo (6.5 y 6.6)", url: "https://mareosdeungeek.es/tai-b2-t06-ia-inteligencia-de-negocio/", points: ["Fundamentos de IA, ML/DL (TensorFlow, Keras) y métricas de clasificación", "Uso responsable y riesgos de la IA", "Inteligencia de negocio (BI), Data Warehouse y cuadros de mando", "OLTP vs OLAP (ROLLUP, CUBE, estrella/copo de nieve/outrigger)"] },
+
+      // FASE 3 · Exprés + tarjetas · Técnicos (Semanas 7–9 · 7 temas B2 y B3)
+      { code: "B2-T03", title: "Estructuras de datos, algoritmos y formatos", block: "II", phase: 3, level: "Exprés + tarjetas", days: 1, avg: "3,2", sup4Avg: "", isNew2026: false, newDetail: "", url: "https://mareosdeungeek.es/tai-b2-t03-estructuras-de-datos-formatos/", points: ["Árboles binarios y recorridos (preorden, inorden, postorden)", "JSON (RFC 8259) y CSV (RFC 4180)", "Algoritmos de ordenación y búsqueda", "Organizaciones de ficheros y formatos (PDF, SIG)"] },
+      { code: "B2-T05", title: "SGBD relacionales, OO y NoSQL", block: "II", phase: 3, level: "Exprés + tarjetas", days: 1, avg: "3,0", sup4Avg: "", isNew2026: false, newDetail: "", url: "https://mareosdeungeek.es/tai-b2-t05-sgbd-nosql/", points: ["Propiedades ACID, transacciones y niveles de aislamiento", "Bases de datos orientadas a objetos", "Reglas de Codd y arquitectura ANSI-SPARC", "NoSQL (documentales, clave-valor, columnares, grafos/Neo4j Cypher)"] },
+      { code: "B3-T01", title: "Modelado de datos y normalización", block: "III", phase: 3, level: "Exprés + tarjetas", days: 1, avg: "3,4", sup4Avg: "", isNew2026: false, newDetail: "", url: "https://mareosdeungeek.es/tai-b3-t01-modelado-de-datos/", points: ["Formas normales (1FN, 2FN, 3FN, FNBC)", "Modelo E/R extendido (cardinalidad, especialización, agregación)", "Modelo relacional, claves e integridad referencial", "Álgebra relacional y equivalencia SQL"] },
+      { code: "B3-T02", title: "Lenguajes de programación", block: "III", phase: 3, level: "Exprés + tarjetas", days: 1, avg: "3,0", sup4Avg: "", isNew2026: false, newDetail: "", url: "https://mareosdeungeek.es/tai-b3-t02-lenguajes-de-programacion/", points: ["Bucles y estructuras de control (trazas en tabla)", "Operadores y expresiones (división entera vs real, concatenación)", "Cohesión y acoplamiento", "Subprogramas, paso por valor/referencia y recursividad"] },
+      { code: "B3-T08", title: "Accesibilidad y seguridad en el desarrollo", block: "III", phase: 3, level: "Exprés + tarjetas", days: 1, avg: "4,8", sup4Avg: "", isNew2026: false, newDetail: "", url: "https://mareosdeungeek.es/tai-b3-t08-accesibilidad-seguridad-desarrollo/", points: ["WCAG 2.1/2.2 y WAI-ARIA", "RD 1112/2018 (plazo 20 días hábiles para quejas)", "OWASP Top 10: Inyección SQL, XSS, CSRF", "Cookies (HttpOnly, Secure, SameSite), cabeceras de seguridad y CORS"] },
+      { code: "B2-T01", title: "Informática básica y arquitectura", block: "II", phase: 3, level: "Exprés + tarjetas", days: 1, avg: "1,8", sup4Avg: "", isNew2026: false, newDetail: "", url: "https://mareosdeungeek.es/tai-b2-t01-arquitectura-de-ordenadores/", points: ["Jerarquía de memoria y caché (correspondencia, reemplazo)", "Arquitecturas Harvard, Von Neumann, CISC/RISC y taxonomía de Flynn", "Componentes de la CPU y buses", "Sistemas de numeración y unidades (SI vs IEC)"] },
+      { code: "B3-T06", title: "Cliente/servidor y servicios web", block: "III", phase: 3, level: "Exprés + tarjetas", days: 1, avg: "3,0", sup4Avg: "", isNew2026: false, newDetail: "", url: "https://mareosdeungeek.es/tai-b3-t06-cliente-servidor-servicios-web/", points: ["SOAP 1.2, WSDL 2.0 y WS-Security", "Principios REST, OpenAPI/Swagger y GraphQL", "Seguridad en servicios web (OAuth 2.0, JWT)", "Arquitectura multicapa y middleware (RPC, RMI, colas)"] },
+
+      // FASE 4 · Exprés + tarjetas · Bloque I (Semanas 9–11 · 9 temas jurídicos)
+      { code: "B1-T08", title: "Acceso electrónico, ENS y ENI", block: "I", phase: 4, level: "Exprés + tarjetas", days: 2, avg: "3,4", sup4Avg: "", isNew2026: true, newDetail: "Guías CCN-STIC 800 (8.6.K) · ⭐ Prioritario para subir a Estudio", url: "https://mareosdeungeek.es/tai-b1-t08-ens-eni-procedimiento-electronico/", points: ["ENS (RD 311/2022): dimensiones D-A-I-C-T, medidas, roles y auditoría", "ENI y Normas Técnicas de Interoperabilidad (NTI)", "RD 203/2021 y Leyes 39/2015 y 40/2015", "Guías CCN-STIC serie 800 (807, 812, 817) (Nuevo 2026)"] },
+      { code: "B1-T02", title: "Cortes, TC y Defensor del Pueblo", block: "I", phase: 4, level: "Exprés + tarjetas", days: 2, avg: "3,0", sup4Avg: "", isNew2026: false, newDetail: "⭐ Prioritario para subir a Estudio", url: "https://mareosdeungeek.es/tai-b1-t02-cortes-tc-defensor/", points: ["Tribunal Constitucional (composición, renovación, recursos)", "Composición y funciones de las Cortes Generales", "Diputación Permanente y procedimiento legislativo", "Defensor del Pueblo (elección, mandato y funciones)"] },
+      { code: "B1-T06", title: "Sociedad de la información, firma y DNIe", block: "I", phase: 4, level: "Exprés + tarjetas", days: 1, avg: "2,6", sup4Avg: "", isNew2026: false, newDetail: "", url: "https://mareosdeungeek.es/tai-b1-t06-firma-electronica-dnie/", points: ["DNIe (certificados, chip, validez y renovación)", "eIDAS y certificados cualificados (Ley 6/2020)", "Estrategia España Digital", "LSSI y Factura electrónica (vigilar RD 238/2026)"] },
+      { code: "B1-T01", title: "Constitución, derechos y Corona", block: "I", phase: 4, level: "Exprés + tarjetas", days: 1, avg: "2,2", sup4Avg: "", isNew2026: false, newDetail: "", url: "https://mareosdeungeek.es/tai-b1-t01-constitucion-derechos-corona/", points: ["La Corona (funciones art. 62, refrendo, sucesión)", "Derechos y deberes fundamentales (Título I y garantías)", "Suspensión de derechos (estados alarma/excepción/sitio)", "Título Preliminar y reforma constitucional"] },
+      { code: "B1-T04", title: "EBEP, transparencia y Agenda 2030", block: "I", phase: 4, level: "Exprés + tarjetas", days: 1, avg: "2,2", sup4Avg: "", isNew2026: false, newDetail: "", url: "https://mareosdeungeek.es/tai-b1-t04-ebep-transparencia-agenda-2030/", points: ["Comisión de Transparencia (CTBG) y derecho de acceso (Ley 19/2013)", "Agenda 2030 y ODS", "EBEP (carrera, RDL 6/2023, situaciones y régimen sancionador)", "Incompatibilidades (Ley 53/1984 y Registro)"] },
+      { code: "B1-T05", title: "Igualdad, LGTBI, discapacidad y dependencia", block: "I", phase: 4, level: "Exprés + tarjetas", days: 1, avg: "2,0", sup4Avg: "", isNew2026: false, newDetail: "", url: "https://mareosdeungeek.es/tai-b1-t05-igualdad-lgtbi-dependencia/", points: ["Planes de igualdad y discriminación por sexo (LO 3/2007)", "Ley de Dependencia (Ley 39/2006)", "Ley 4/2023 (personas trans y LGTBI: infracciones)", "Discapacidad y políticas de igualdad en AAPP"] },
+      { code: "B1-T03", title: "Gobierno", block: "I", phase: 4, level: "Exprés + tarjetas", days: 1, avg: "1,8", sup4Avg: "", isNew2026: false, newDetail: "", url: "https://mareosdeungeek.es/tai-b1-t03-gobierno/", points: ["Ley 50/1997 del Gobierno (Consejo de Ministros, Secretario = Ministro de Presidencia)", "Investidura y cese del Gobierno", "Cuestión de confianza y moción de censura", "Principios constitucionales de la Administración"] },
+      { code: "B1-T07", title: "Protección de datos e IA", block: "I", phase: 4, level: "Exprés + tarjetas", days: 1, avg: "1,8", sup4Avg: "", isNew2026: true, newDetail: "Reglamento Europeo IA y AESIA (7.6.M–P)", url: "https://mareosdeungeek.es/tai-b1-t07-proteccion-de-datos/", points: ["Derechos digitales (LOPDGDD) y derechos del interesado (RGPD)", "Principios, bases de legitimación, plazos y prescripción", "AEPD: funciones y herramientas", "Reglamento europeo de IA (niveles de riesgo, art. 5, sanciones, Ómnibus 2026 y AESIA) (Nuevo 2026)"] },
+      { code: "B1-T09", title: "Sedes, identificación y servicios comunes", block: "I", phase: 4, level: "Exprés + tarjetas", days: 1, avg: "1,8", sup4Avg: "", isNew2026: false, newDetail: "", url: "https://mareosdeungeek.es/tai-b1-t09-sedes-identificacion-servicios-comunes/", points: ["Sede electrónica, Punto de Acceso General y Carpeta Ciudadana", "Servicios comunes AGE (GEISER, ORVE, NOTIFIC@, FACe, ARCHIVE, @firma, VALIDe)", "Plataforma de Intermediación de Datos (PID)", "Cl@ve y nodo eIDAS"] }
+    ];
+
+    const PHASE_LABELS = {
+      1: "Fase 1 · A fondo (Sem 1–3)",
+      2: "Fase 2 · Estudio (Sem 3–7)",
+      3: "Fase 3 · Exprés Técnicos (Sem 7–9)",
+      4: "Fase 4 · Bloque I (Sem 9–11)"
+    };
+
+    const LEVEL_GUIDES = {
+      "A fondo": { badge: "bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300 border-rose-200 dark:border-rose-500/30", text: "Leer n.1–n.6, teclear comandos en VM (n.5), Pon a prueba y tarjetas." },
+      "Estudio": { badge: "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300 border-amber-200 dark:border-amber-500/30", text: "Leer n.1–n.5, ojear n.6, Pon a prueba y tarjetas." },
+      "Exprés + tarjetas": { badge: "bg-cyan-100 text-cyan-800 dark:bg-cyan-500/20 dark:text-cyan-300 border-cyan-200 dark:border-cyan-500/30", text: "Leer solo n.1–n.4, Pon a prueba y tarjetas (n.5 solo para consultar fallos)." }
+    };
+
+    const DEFAULT_FLASHCARDS = [
+      { id: "fc1", topic: "Estrategia", q: "¿Cuáles fueron los cortes oficiales de 2025 (sistema general) en Test y Supuesto?", a: "Test (80 preg.): 24,00 directos (30%). Supuesto (20 preg.): 9,67 directos (discapacidad: 6,00). Cada punto extra vale +2,42 en Supuesto vs +0,45 en Test." },
+      { id: "fc2", topic: "CPS", q: "¿Cuáles son los 4 filtros CPS para descartar comandos en el Supuesto IV?", a: "1) ¿Existe el verbo/comando? 2) ¿Es de esta plataforma? 3) ¿Cumple la restricción exacta? 4) ¿Están bien el orden y las letras (-P vs -p, HOST:CONT)?" },
+      { id: "fc3", topic: "B4-T07", q: "¿Cuántos hosts útiles tiene una subred /22 y cuál es su salto en el 3.er octeto?", a: "1.022 hosts útiles (2^10 − 2). Máscara 255.255.252.0 · Salto de 4 en el 3.er octeto." },
+      { id: "fc4", topic: "B4-T07", q: "Prefijos IPv6 clave: Loopback, Link-Local, ULA y Multicast", a: "::1 (Loopback) · fe80::/10 (Link-Local) · fc00::/7 (ULA) · ff00::/8 (Multicast)." },
+      { id: "fc5", topic: "B4-T01", q: "Sonda TCP capa 4 desde RHEL a 10.30.20.30:3306 sin cliente MySQL", a: "nc -vz 10.30.20.30 3306 (-z escaneo sin enviar datos, -v verbose). ¡ping no tiene puertos!" },
+      { id: "fc6", topic: "B4-T01", q: "En PowerShell, ¿qué estado indica que un servicio está activo?", a: "Running (Get-Service | Where-Object {$_.Status -eq 'Running'}). 'Active' es vocabulario de systemd (Linux)." },
+      { id: "fc7", topic: "B4-T03", q: "En docker run -d -p 8443:443 nginx, ¿qué puerto se abre en el anfitrión?", a: "El 8443 en el HOST (formato -p HOST:CONTENEDOR), redirigido al 443 del contenedor." },
+      { id: "fc8", topic: "B4-T09", q: "Comando para abrir permanentemente el puerto 443/tcp en RHEL (firewalld)", a: "firewall-cmd --permanent --add-port=443/tcp && firewall-cmd --reload" },
+      { id: "fc9", topic: "B4-T10", q: "Estándares IEEE: VLAN, RSTP, MACsec y PoE (af/at/bt)", a: "802.1Q (VLAN) · 802.1w (RSTP) · 802.1AE (MACsec) · 802.3af (15,4W), at (30W), bt (60–100W)." },
+      { id: "fc10", topic: "B2-T02", q: "RAID 5 vs RAID 6 vs RAID 10: mínimo de discos, capacidad útil y tolerancia", a: "R5: mín 3, N-1, 1 fallo. R6: mín 4, N-2, 2 fallos. R10: mín 4, N/2, 1 fallo por espejo." },
+      { id: "fc11", topic: "B2-T03", q: "¿Qué RFC define JSON y qué RFC define CSV?", a: "JSON: RFC 8259 · CSV: RFC 4180." },
+      { id: "fc12", topic: "B2-T06", q: "Novedad 2026 (B2-T06): Diferencia clave entre OLTP y OLAP", a: "OLTP: transacciones diarias, tablas normalizadas, lecturas/escrituras cortas. OLAP: análisis histórico, modelo en estrella/copo, ROLLUP/CUBE." },
+      { id: "fc13", topic: "B4-T08", q: "Códigos HTTP 307/308 frente a 301/302 y 401 frente a 403", a: "307/308 conservan el método HTTP (POST sigue siendo POST). 401 = no autenticado; 403 = autenticado pero sin permiso." },
+      { id: "fc14", topic: "B1-T08", q: "ENS (RD 311/2022): 5 dimensiones, auditoría y novedad 2026", a: "D-A-I-C-T (Disponibilidad, Autenticidad, Integridad, Confidencialidad, Trazabilidad). Auditoría cada 2 años. Novedad 2026: Guías CCN-STIC serie 800." },
+      { id: "fc15", topic: "B3-T08", q: "Plazo del RD 1112/2018 para responder solicitudes/quejas de accesibilidad", a: "20 días hábiles." }
+    ];
+
+    const DEFAULT_ERRORS = [
+      { id: "e1", topic: "B4-T01", concept: "Puerto en scp vs ssh", trap: "Usé -p 2200 en scp pensando que era igual que en ssh.", rule: "En ssh el puerto es -p (minúscula); en scp es -P (mayúscula), porque -p preserva fechas/permisos.", hits: 1, mastered: false },
+      { id: "e2", topic: "B4-T01", concept: "Estado de servicio en PowerShell", trap: "Marqué 'Active' para un servicio en Windows PowerShell.", rule: "En PowerShell es 'Running' (ServiceControllerStatus). 'Active' es de systemd en Linux.", hits: 0, mastered: false },
+      { id: "e3", topic: "B4-T07", concept: "Hosts útiles en /22", trap: "Respondí 1.024 hosts útiles olvidando restar red y broadcast.", rule: "Hosts útiles = 2^(32 − prefijo) − 2. En /22: 2^10 − 2 = 1.022 hosts útiles.", hits: 2, mastered: false },
+      { id: "e4", topic: "B2-T02", concept: "Tolerancia de fallos en RAID 5", trap: "Marqué que RAID 5 tolera 2 discos caídos.", rule: "RAID 5 tolera solo 1 fallo (paridad simple, N−1). RAID 6 tolera 2 fallos (doble paridad, N−2).", hits: 0, mastered: false }
+    ];
+
+    const DEFAULT_MILESTONES = [
+      { id: "m1", name: "SP-IV · Supuesto guiado Bloque IV (1.ª vuelta — Sem. 4)", type: "supuesto", url: "https://mareosdeungeek.es/tai-sp-iv-supuesto-guiado/", done: false },
+      { id: "m2", name: "Oficial INAP 2014 PI (Sem. 8)", type: "completo", done: false },
+      { id: "m3", name: "Oficial INAP 2019 PI (Sem. 11)", type: "completo", done: false },
+      { id: "m4", name: "Oficial INAP 2019 Acceso Libre (Sem. 12)", type: "completo", done: false },
+      { id: "m5", name: "Oficial INAP 2022 Acceso Libre (Sem. 12)", type: "completo", done: false },
+      { id: "m6", name: "Oficial INAP 2024 Acceso Libre (Sem. 13 · Reciente)", type: "completo", done: false },
+      { id: "m7", name: "Oficial INAP Mayo 2026 Acceso Libre (Sem. 13 · Reciente)", type: "completo", done: false },
+      { id: "m8", name: "Oficial INAP Julio 2026 Extraordinario (Sem. 14 · Reciente)", type: "completo", done: false },
+      { id: "m9", name: "SP-IV · Supuesto guiado Bloque IV (2.ª vuelta — Sem. 14)", type: "supuesto", url: "https://mareosdeungeek.es/tai-sp-iv-supuesto-guiado/", done: false }
+    ];
+
+    // ==================== DATOS DE LAS 7 CHULETAS ====================
+    const CHULETAS = {
+      puertos: [
+        ["FTP", "20 (datos) / 21 (control) TCP"],
+        ["SSH / SFTP / SCP", "22 TCP"],
+        ["Telnet", "23 TCP (texto claro, inseguro)"],
+        ["SMTP / STARTTLS / SMTPS", "25 / 587 (STARTTLS) / 465 (SMTPS) TCP"],
+        ["DNS", "53 UDP (consultas) / TCP (transferencias de zona)"],
+        ["DHCP", "67 (servidor) / 68 (cliente) UDP"],
+        ["HTTP", "80 TCP"],
+        ["Kerberos", "88 TCP/UDP"],
+        ["POP3 / POP3S", "110 / 995 TCP"],
+        ["NTP", "123 UDP"],
+        ["IMAP / IMAPS", "143 / 993 TCP"],
+        ["SNMP", "161 (consultas) / 162 (traps) UDP"],
+        ["BGP", "179 TCP"],
+        ["LDAP / LDAPS", "389 / 636 TCP"],
+        ["HTTPS", "443 TCP (TLS) y 443 UDP (QUIC / HTTP/3)"],
+        ["SMB / CIFS", "445 TCP"],
+        ["Syslog", "514 UDP"],
+        ["SQL Server", "1433 TCP"],
+        ["Oracle Database", "1521 TCP"],
+        ["MySQL / MariaDB", "3306 TCP"],
+        ["RDP", "3389 TCP/UDP"],
+        ["PostgreSQL", "5432 TCP"],
+        ["SIP / SIPS", "5060 TCP/UDP / 5061 TLS"]
+      ],
+      osi: [
+        ["Capa 7 · Aplicación", "PDU: Datos · TCP/IP: Aplicación · HTTP, DNS, SMTP, SSH, SNMP, SIP"],
+        ["Capa 6 · Presentación", "PDU: Datos · TCP/IP: Aplicación · TLS/SSL, cifrado, compresión, UTF-8"],
+        ["Capa 5 · Sesión", "PDU: Datos · TCP/IP: Aplicación · NetBIOS, RPC, gestión de diálogo"],
+        ["Capa 4 · Transporte", "PDU: Segmento (TCP) / Datagrama (UDP) · TCP/IP: Transporte · Puertos, control de flujo"],
+        ["Capa 3 · Red", "PDU: Paquete · TCP/IP: Internet · Router, IP, ICMP, ARP, OSPF, BGP, IPsec"],
+        ["Capa 2 · Enlace de datos", "PDU: Trama · TCP/IP: Acceso a red · Switch, Bridge, MAC, Ethernet, 802.1Q, Wi-Fi"],
+        ["Capa 1 · Física", "PDU: Bits · TCP/IP: Acceso a red · Hub, repetidor, cables Cat, fibra, radio"]
+      ],
+      subnettingMasks: [
+        ["/17", "255.255.128.0 · Salto: 128 (3.er oct) · 32.766 hosts útiles"],
+        ["/18", "255.255.192.0 · Salto: 64 · 16.382 hosts útiles"],
+        ["/19", "255.255.224.0 · Salto: 32 · 8.190 hosts útiles"],
+        ["/20", "255.255.240.0 · Salto: 16 · 4.094 hosts útiles"],
+        ["/21", "255.255.248.0 · Salto: 8 · 2.046 hosts útiles"],
+        ["/22", "255.255.252.0 · Salto: 4 · 1.022 hosts útiles"],
+        ["/23", "255.255.254.0 · Salto: 2 · 510 hosts útiles"],
+        ["/24", "255.255.255.0 · Salto: 1 · 254 hosts útiles"],
+        ["/25", "255.255.255.128 · Salto: 128 (4.º oct) · 126 hosts útiles"],
+        ["/26", "255.255.255.192 · Salto: 64 · 62 hosts útiles"],
+        ["/27", "255.255.255.224 · Salto: 32 · 30 hosts útiles"],
+        ["/28", "255.255.255.240 · Salto: 16 · 14 hosts útiles"],
+        ["/29", "255.255.255.248 · Salto: 8 · 6 hosts útiles"],
+        ["/30", "255.255.255.252 · Salto: 4 · 2 hosts útiles (punto a punto)"],
+        ["RFC 1918 (Privadas IPv4)", "10.0.0.0/8 · 172.16.0.0/12 (172.16–172.31) · 192.168.0.0/16"],
+        ["APIPA / Loopback IPv4", "APIPA: 169.254.0.0/16 · Loopback: 127.0.0.0/8"],
+        ["Prefijos clave IPv6", "::1 (Loopback) · fe80::/10 (Link-Local) · fc00::/7 (ULA) · ff00::/8 (Multicast)"]
+      ],
+      comandos: [
+        ["1. Linux/RHEL · Red y Sonda", "ip route show · ss -ltnp · nc -vz <host> <puerto>"],
+        ["1. Linux/RHEL · Logs y Ficheros", "tail -n 20 -f /var/log/messages · tar -czf dest.tar.gz orig · chmod 750 f"],
+        ["1. Linux/RHEL · SCP vs SSH", "scp -P 2200 origen user@host:/dest (mayúscula) · ssh -p 2200 user@host"],
+        ["2. systemd · Servicios y Logs", "systemctl enable --now nginx · systemctl status nginx · journalctl -u nginx -f"],
+        ["3. Windows cmd · Red y Sistema", "net localgroup administradores · ipconfig /flushdns · route print · sfc /scannow"],
+        ["4. PowerShell · Servicios y AD", "Get-Service | Where-Object {$_.Status -eq 'Running'} · Copy-Item -Recurse · Add-ADGroupMember"],
+        ["5. Docker · Contenedores", "docker run -d -p 8443:443 img (HOST:CONT) · docker ps · docker kill · docker logs -f"],
+        ["6. Cisco IOS · VLAN y DHCP", "switchport mode trunk / access · switchport access vlan 20 · ip helper-address <IP>"],
+        ["7. firewalld / netsh", "firewall-cmd --zone=public --list-services · firewall-cmd --permanent --add-port=443/tcp && --reload · netsh advfirewall"],
+        ["Git (Bloque III)", "git clone · git switch -c rama · git stash · git cherry-pick · git rebase"]
+      ],
+      http: [
+        ["100 / 101 (1xx Informativos)", "100 Continue · 101 Switching Protocols (WebSockets)"],
+        ["200 / 201 / 204 (2xx Éxito)", "200 OK · 201 Created · 204 No Content"],
+        ["301 / 302 / 304 (3xx Redirección)", "301 Moved Permanently · 302 Found · 304 Not Modified"],
+        ["307 / 308 (3xx Conservan método)", "307 Temporary Redirect · 308 Permanent Redirect (no cambian POST a GET)"],
+        ["400 / 401 / 403 / 404 (4xx Cliente)", "400 Bad Request · 401 Unauthorized (no autenticado) · 403 Forbidden (sin permiso) · 404 Not Found"],
+        ["409 / 412 / 429 (4xx Avanzados)", "409 Conflict · 412 Precondition Failed · 429 Too Many Requests"],
+        ["500 / 502 / 503 / 504 (5xx Servidor)", "500 Internal Error · 502 Bad Gateway · 503 Service Unavailable · 504 Gateway Timeout"],
+        ["Seguros e Idempotentes", "GET, HEAD, OPTIONS (Seguros = SÍ, Idempotentes = SÍ)"],
+        ["NO Seguros pero Idempotentes", "PUT, DELETE (Seguros = NO, Idempotentes = SÍ)"],
+        ["NO Seguros y NO Idempotentes", "POST, PATCH (Seguros = NO, Idempotentes = NO)"]
+      ],
+      raid: [
+        ["RAID 0 (Striping)", "Mín. 2 discos · Capacidad: N · Tolerancia: 0 fallos"],
+        ["RAID 1 (Mirroring)", "Mín. 2 discos · Capacidad: N/2 · Tolerancia: 1 fallo"],
+        ["RAID 3 / RAID 4", "Mín. 3 discos · Capacidad: N−1 · Tolerancia: 1 fallo (paridad dedicada)"],
+        ["RAID 5 (Paridad distribuida)", "Mín. 3 discos · Capacidad: N−1 · Tolerancia: 1 fallo"],
+        ["RAID 6 (Doble paridad)", "Mín. 4 discos · Capacidad: N−2 · Tolerancia: 2 fallos"],
+        ["RAID 10 (1+0) / RAID 0+1", "Mín. 4 discos · Capacidad: N/2 · R10 tolera 1 fallo por espejo (más resiliente que 0+1)"],
+        ["Wi-Fi 802.11", "a/b/g · n (Wi-Fi 4) · ac (Wi-Fi 5) · ax (Wi-Fi 6 / 6E) · be (Wi-Fi 7)"],
+        ["IEEE 802 clave", "802.1Q (VLAN) · 802.1w (RSTP) · 802.1AE (MACsec) · 802.3af/at/bt (PoE)"],
+        ["Cableado Cat 3–Cat 8", "Cat 5e (1G 100m) · Cat 6 (10G 55m, 250MHz) · Cat 6A (10G 100m, 500MHz) · Cat 7 (600MHz) · Cat 8 (25/40G 30m, 2GHz)"],
+        ["Bloque II · RFCs y Protocolos", "JSON: RFC 8259 · CSV: RFC 4180 · Impresión: IPP · Videoconferencia (2026): H.245, SIP, PoE"],
+        ["B4-T05 · Herramientas CCN-CERT", "PILAR (riesgos), INES (ENS), LUCIA (incidentes), CLARA (cumplimiento), REYES (detección), SAT (sondas)"],
+        ["B4-T05 · TIA-942 (CPD)", "Tier I (99,671%) · Tier II (99,741%) · Tier III (99,982%, mant. concurrente) · Tier IV (99,995%, tolerante a fallos)"],
+        ["B2-T06 · OLTP vs OLAP (2026)", "OLTP: operativa diaria, normalizado. OLAP: analítico, estrella/copo, ROLLUP/CUBE, KPIs"]
+      ],
+      normativa: [
+        ["Constitución (CE 1978)", "Reformas vigentes (1992 art. 13.2, 2011 art. 135, 2024 art. 49). Ordinaria art. 167 (3/5); Agravada art. 168 (2/3 + disolución + referéndum)."],
+        ["ENS (RD 311/2022)", "5 dimensiones: D-A-I-C-T. Marcos: org, op, mp. Auditoría ordinaria cada 2 años. Novedad 2026: Guías CCN-STIC serie 800 (807, 812, 817)."],
+        ["RGPD / LOPDGDD", "Brechas de seguridad: 72 h a la AEPD. Derechos: 1 mes (+2 prorrogable). Prescripción: 1 año leves, 2 graves, 3 muy graves."],
+        ["Reglamento Europeo de IA (2026)", "Niveles de riesgo (inaceptable art. 5 prohibido, alto riesgo, limitado, mínimo), sanciones y autoridad nacional AESIA."],
+        ["CTBG y Accesibilidad", "Ley 19/2013: acceso 1 mes, reclamación CTBG 3 meses. RD 1112/2018: 20 días hábiles para quejas de accesibilidad."]
+      ]
+    };
+
+    // ==================== ESTADO DE LA APLICACIÓN ====================
+    const todayStr = () => new Date().toISOString().split('T')[0];
+
+    let state = {
+      theme: 'dark',
+      examDate: '2027-05-22',
+      startDate: '2026-12-30',
+      calendarOffsetDays: 0,
+      forceStudySunday: false,
+      streak: 0,
+      lastClosedDate: null,
+      dailyBlocks: { date: todayStr(), A: false, B: false, C: false, D: false },
+      topics: {},
+      errors: [...DEFAULT_ERRORS],
+      flashcards: [...DEFAULT_FLASHCARDS],
+      milestones: [...DEFAULT_MILESTONES],
+      simulations: [],
+      normativaNotes: ""
+    };
+
+    SYLLABUS_DATA.forEach(t => {
+      state.topics[t.code] = { status: 'none', day1: null, reviews: { d3: false, d7: false, d16: false, d35: false }, checkedPoints: [] };
+    });
+
+    // ==================== FIREBASE (AUTH + FIRESTORE) ====================
+    let db = null, auth = null, currentUser = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'tai-age-2026-v2';
+
+    async function initFirebase() {
+      const badge = document.getElementById('sync-status-badge');
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Modo Sesión (JSON)`;
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        if (!currentUser) return;
+
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Sincronizado`;
+        badge.title = `UID: ${currentUser.uid}`;
+
+        const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'appState', 'main');
+        onSnapshot(docRef, (snap) => {
+          if (snap.exists() && snap.data().payload) {
+            mergeState(JSON.parse(snap.data().payload));
+            renderAll();
+          }
+        }, (err) => {
+          console.error("Firestore error:", err);
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Error Sync`;
+        });
+      } catch (e) {
+        console.error("Firebase init error:", e);
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Modo Sesión`;
+      }
+    }
+
+    let saveTimer = null;
+    function saveState() {
+      if (!db || !currentUser) return;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        try {
+          const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'appState', 'main');
+          await setDoc(docRef, { payload: JSON.stringify(state), updatedAt: new Date().toISOString() });
+        } catch (e) {
+          console.error("Error guardando:", e);
+        }
+      }, 400);
+    }
+
+    function mergeState(incoming) {
+      state = {
+        ...state,
+        ...incoming,
+        topics: { ...state.topics, ...(incoming.topics || {}) },
+        dailyBlocks: incoming.dailyBlocks || state.dailyBlocks
+      };
+      applyTheme();
+    }
+
+    // ==================== UTILIDADES ====================
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add('hidden'), 2800);
+    }
+
+    function addDays(dateStr, days) {
+      const d = new Date(dateStr + 'T12:00:00');
+      d.setDate(d.getDate() + days);
+      return d.toISOString().split('T')[0];
+    }
+
+    function formatDateES(dateStr) {
+      if (!dateStr) return '—';
+      const d = new Date(dateStr + 'T12:00:00');
+      return d.toLocaleDateString('es-ES', { day: '2-digit', month: 'short' });
+    }
+
+    function formatMMSS(s) {
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.5);
+      } catch (e) {}
+    }
+
+    function copyTextToClipboard(text, msg = 'Copiado al portapapeles') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(msg);
+      } catch (e) {
+        showToast('No se pudo copiar automáticamente');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // ==================== TEMA Y NAVEGACIÓN ====================
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+    }
+
+    window.switchTab = function(tab) {
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('#desktop-nav .nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition'
+          : 'nav-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+      });
+
+      document.querySelectorAll('#mobile-nav .nav-btn-mob').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'nav-btn-mob flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-500/15'
+          : 'nav-btn-mob flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold text-slate-500 dark:text-slate-400';
+      });
+    };
+
+    // ==================== HEADER ====================
+    function renderHeader() {
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      const target = new Date(state.examDate + 'T00:00:00');
+      const diff = Math.ceil((target - now) / (1000 * 60 * 60 * 24));
+      document.getElementById('header-days-left').textContent = diff >= 0 ? `${diff} días` : 'Examen pasado';
+      document.getElementById('header-streak-badge').textContent = `🔥 ${state.streak} d`;
+
+      let points = 0;
+      const maxPoints = SYLLABUS_DATA.length * 5;
+      SYLLABUS_DATA.forEach(t => {
+        const st = state.topics[t.code];
+        if (!st) return;
+        if (st.status === 'studying') points += 0.5;
+        else if (st.status === 'reviewing') points += 0.8;
+        else if (st.status === 'mastered') points += 1;
+        if (st.reviews.d3) points += 1;
+        if (st.reviews.d7) points += 1;
+        if (st.reviews.d16) points += 1;
+        if (st.reviews.d35) points += 1;
+      });
+      const pct = Math.min(100, Math.round((points / maxPoints) * 100));
+      document.getElementById('header-progress-bar').style.width = `${pct}%`;
+      document.getElementById('header-progress-pct').textContent = `${pct}%`;
+    }
+
+    // ==================== PESTAÑA 1: HOY ====================
+    function getScheduledTopicForToday() {
+      const today = new Date();
+      if (today.getDay() === 0 && !state.forceStudySunday) return { isSunday: true };
+
+      const start = new Date(state.startDate + 'T12:00:00');
+      const curr = new Date(todayStr() + 'T12:00:00');
+      let studyDayIndex = 0;
+      if (curr >= start) {
+        let d = new Date(start);
+        while (d < curr) {
+          if (d.getDay() !== 0) studyDayIndex++;
+          d.setDate(d.getDate() + 1);
+        }
+      }
+      studyDayIndex = Math.max(0, studyDayIndex - state.calendarOffsetDays);
+
+      let acc = 0;
+      for (const t of SYLLABUS_DATA) {
+        if (studyDayIndex < acc + t.days) {
+          return { isSunday: false, topic: t, dayOfTopic: studyDayIndex - acc + 1, totalDays: t.days };
+        }
+        acc += t.days;
+      }
+      return { isSunday: false, finished: true };
+    }
+
+    function renderHoy() {
+      const now = new Date();
+      document.getElementById('hoy-fecha-titulo').textContent = now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      document.getElementById('hoy-racha-badge').textContent = `🔥 Racha: ${state.streak} días`;
+      document.getElementById('input-start-date').value = state.startDate;
+
+      if (state.dailyBlocks.date !== todayStr()) {
+        state.dailyBlocks = { date: todayStr(), A: false, B: false, C: false, D: false };
+      }
+      ['A', 'B', 'C', 'D'].forEach(k => {
+        document.getElementById(`chk-block-${k}`).checked = !!state.dailyBlocks[k];
+      });
+
+      const plan = getScheduledTopicForToday();
+      const container = document.getElementById('hoy-topic-container');
+      const faseBadge = document.getElementById('hoy-plan-fase');
+
+      if (plan.isSunday) {
+        faseBadge.textContent = 'Domingo · Descanso';
+        container.innerHTML = `
+          <div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-center space-y-2">
+            <div class="text-2xl">🌿</div>
+            <h3 class="text-sm font-bold text-emerald-800 dark:text-emerald-300">Domingo: Descanso y Colchón de Recuperación</h3>
+            <p class="text-xs text-emerald-700 dark:text-emerald-400">Mantén solo tus 10–15 min de Anki o recupera repasos pendientes.</p>
+            <button onclick="forceSundayStudy()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+              Quiero estudiar hoy de todas formas
+            </button>
+          </div>`;
+      } else if (plan.finished) {
+        faseBadge.textContent = 'Primera vuelta completada';
+        container.innerHTML = `<p class="text-sm font-semibold text-emerald-600 dark:text-emerald-400">¡Has completado los 34 temas del Perfil IV! Modo simulacros oficiales INAP (2024, Mayo 2026, Julio 2026) y repaso de Errores_TAI.</p>`;
+      } else {
+        const t = plan.topic;
+        const st = state.topics[t.code];
+        const lv = LEVEL_GUIDES[t.level];
+        faseBadge.textContent = `${PHASE_LABELS[t.phase]} · Día ${plan.dayOfTopic}/${plan.totalDays}`;
+
+        container.innerHTML = `
+          <div class="space-y-3.5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="mono px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">${t.code}</span>
+                <h3 class="text-base font-bold">${t.title}</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${lv.badge}">${t.level}</span>
+                ${t.isNew2026 ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">Nuevo 2026</span>' : ''}
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <a href="${t.url}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold hover:opacity-90 transition">
+                  📖 Abrir apuntes del tema
+                </a>
+                <button onclick="copyDailyChatPrompt('${t.code}')" class="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition">
+                  🤖 Copiar prompt de ejercicios (Chat)
+                </button>
+                <button onclick="markDay1FromHoy('${t.code}')" class="px-3 py-1.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 dark:bg-indigo-500/20 dark:hover:bg-indigo-500/30 text-indigo-700 dark:text-indigo-300 text-xs font-bold transition">
+                  ${st.day1 ? '✓ Día 1: ' + formatDateES(st.day1) : 'Marcar Día 1 estudiado'}
+                </button>
+              </div>
+            </div>
+
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300">
+              <strong>Guía de nivel (${t.level}):</strong> ${lv.text}
+              ${t.newDetail ? `<div class="mt-1 text-amber-700 dark:text-amber-300 font-semibold">✨ ${t.newDetail}</div>` : ''}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${t.points.map((pt, idx) => {
+                const checked = (st.checkedPoints || []).includes(idx);
+                return `
+                  <label class="flex items-start gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 cursor-pointer hover:border-indigo-400 transition">
+                    <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleTopicPoint('${t.code}', ${idx})" class="mt-0.5 rounded text-indigo-600" />
+                    <span class="text-xs ${checked ? 'line-through text-slate-400' : ''}">${pt}</span>
+                  </label>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }
+
+      // Bloque C: Repasos espaciados Días 7, 16, 35
+      const dueList = document.getElementById('hoy-due-reviews');
+      const today = todayStr();
+      const dueItems = [];
+      SYLLABUS_DATA.forEach(t => {
+        const st = state.topics[t.code];
+        if (!st || !st.day1) return;
+        [
+          { key: 'd7', offset: 6, label: 'Día 7 (3m «Lo que más cae» n.3)' },
+          { key: 'd16', offset: 15, label: 'Día 16 (Errores_TAI + test)' },
+          { key: 'd35', offset: 34, label: 'Día 35 (Cruce de temas)' }
+        ].forEach(m => {
+          if (!st.reviews[m.key]) {
+            const dueDate = addDays(st.day1, m.offset);
+            if (dueDate <= today) {
+              dueItems.push({ code: t.code, key: m.key, label: m.label, overdue: dueDate < today });
+            }
+          }
+        });
+      });
+
+      if (dueItems.length === 0) {
+        dueList.innerHTML = `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+          Sin repasos de Día 7, 16 o 35 hoy. <strong>Aprovecha estos 45 min para laboratorio/práctica de consola en tu VM</strong> (regla ≥40 % práctica).
+        </div>`;
+      } else {
+        dueList.innerHTML = dueItems.map(item => `
+          <label class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-950 border ${item.overdue ? 'border-rose-300 dark:border-rose-500/40' : 'border-slate-200 dark:border-slate-800'} cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0">
+              <input type="checkbox" onchange="completeReview('${item.code}', '${item.key}')" class="rounded text-indigo-600" />
+              <span class="mono text-[11px] font-bold text-indigo-600 dark:text-indigo-400">${item.code}</span>
+              <span class="text-xs truncate">${item.label}</span>
+            </div>
+            <span class="text-[10px] font-semibold shrink-0 ${item.overdue ? 'text-rose-500' : 'text-amber-500'}">${item.overdue ? 'Atrasado' : 'Hoy'}</span>
+          </label>`).join('');
+      }
+    }
+
+    window.forceSundayStudy = function() {
+      state.forceStudySunday = true;
+      renderHoy();
+    };
+
+    window.copyDailyChatPrompt = function(code) {
+      const t = SYLLABUS_DATA.find(x => x.code === code);
+      if (!t) return;
+      const prompt = `Hoy estoy estudiando ${t.code} (${t.title}) · Nivel: ${t.level} (Perfil IV: Bloques II + IV).\n\nPrepárame mi sesión práctica de hoy en 3 partes (sin darme las soluciones hasta que yo responda):\n1) 1 ejercicio de cálculo en papel (subnetting/VLSM o RAID) o mini-caso práctico del Bloque II/IV.\n2) 3 preguntas tipo test (a/b/c/d) de comandos con trampas reales de la CPS (para aplicar los 4 filtros).\n3) Un test de cierre de 10 preguntas sobre ${t.code} para corregir con penalización -1/3.`;
+      copyTextToClipboard(prompt, 'Prompt copiado. Pégalo en el chat para empezar.');
+    };
+
+    window.toggleTopicPoint = function(code, idx) {
+      const pts = state.topics[code].checkedPoints || [];
+      const pos = pts.indexOf(idx);
+      if (pos >= 0) pts.splice(pos, 1);
+      else pts.push(idx);
+      state.topics[code].checkedPoints = pts;
+      saveState();
+      renderHoy();
+    };
+
+    window.markDay1FromHoy = function(code) {
+      const st = state.topics[code];
+      st.day1 = todayStr();
+      if (st.status === 'none') st.status = 'studying';
+      saveState();
+      renderAll();
+      showToast(`Día 1 registrado para ${code}. Agenda 3-7-16-35 activada.`);
+    };
+
+    window.completeReview = function(code, key) {
+      state.topics[code].reviews[key] = true;
+      const r = state.topics[code].reviews;
+      if (r.d3 && r.d7 && r.d16 && r.d35) state.topics[code].status = 'mastered';
+      else if (state.topics[code].status === 'studying') state.topics[code].status = 'reviewing';
+      saveState();
+      renderAll();
+      showToast(`Repaso completado (${code})`);
+    };
+
+    // Reto rápido Bloque A (Subnetting / RAID)
+    window.generateQuickDrill = function(type) {
+      const qBox = document.getElementById('quick-drill-question');
+      const aBox = document.getElementById('quick-drill-answer-box');
+      const revBtn = document.getElementById('btn-reveal-drill');
+      aBox.classList.add('hidden');
+      revBtn.classList.remove('hidden');
+
+      if (type === 'subnet') {
+        const cidrs = [20, 21, 22, 23, 25, 26, 27, 28, 29, 30];
+        const cidr = cidrs[Math.floor(Math.random() * cidrs.length)];
+        const o1 = [10, 172, 192][Math.floor(Math.random() * 3)];
+        const o2 = o1 === 172 ? 16 + Math.floor(Math.random() * 16) : (o1 === 192 ? 168 : Math.floor(Math.random() * 200));
+        const o3 = Math.floor(Math.random() * 240);
+        const o4 = 1 + Math.floor(Math.random() * 250);
+        const ipInt = ((o1 << 24) | (o2 << 16) | (o3 << 8) | o4) >>> 0;
+        const maskInt = (0xffffffff << (32 - cidr)) >>> 0;
+        const netInt = (ipInt & maskInt) >>> 0;
+        const bcastInt = (netInt | (~maskInt >>> 0)) >>> 0;
+        const toIp = n => `${(n >>> 24) & 255}.${(n >>> 16) & 255}.${(n >>> 8) & 255}.${n & 255}`;
+        const usable = Math.pow(2, 32 - cidr) - 2;
+
+        qBox.innerHTML = `Calcula en papel para <span class="mono text-indigo-600 dark:text-indigo-400">${o1}.${o2}.${o3}.${o4}/${cidr}</span>: Red, Máscara, Broadcast y Hosts útiles.`;
+        aBox.innerHTML = `
+          <div>Red: <strong>${toIp(netInt)}</strong> · Máscara: <strong>${toIp(maskInt)}</strong></div>
+          <div>Rango útil: <strong>${toIp(netInt + 1)} – ${toIp(bcastInt - 1)}</strong></div>
+          <div>Broadcast: <strong>${toIp(bcastInt)}</strong> · Hosts útiles: <strong>${usable.toLocaleString('es-ES')}</strong></div>`;
+      } else {
+        const scenarios = [
+          { lvl: 'RAID 5', n: 6, tb: 4, min: 3, cap: '20 TB (N−1)', tol: '1 disco' },
+          { lvl: 'RAID 6', n: 8, tb: 2, min: 4, cap: '12 TB (N−2)', tol: '2 discos' },
+          { lvl: 'RAID 10', n: 6, tb: 4, min: 4, cap: '12 TB (N/2)', tol: '1 disco por espejo' },
+          { lvl: 'RAID 5', n: 5, tb: 8, min: 3, cap: '32 TB (N−1)', tol: '1 disco' },
+          { lvl: 'RAID 6', n: 6, tb: 10, min: 4, cap: '40 TB (N−2)', tol: '2 discos' },
+          { lvl: 'RAID 1', n: 2, tb: 6, min: 2, cap: '6 TB (N/2)', tol: '1 disco' }
+        ];
+        const s = scenarios[Math.floor(Math.random() * scenarios.length)];
+        qBox.innerHTML = `Escenario: <strong>${s.n} discos de ${s.tb} TB</strong> en <strong>${s.lvl}</strong>. Calcula: mínimo de discos, capacidad neta útil y tolerancia a fallos.`;
+        aBox.innerHTML = `
+          <div>Mínimo discos: <strong>${s.min}</strong> · Capacidad útil: <strong>${s.cap}</strong></div>
+          <div>Tolerancia a fallos: <strong>${s.tol}</strong></div>`;
+      }
+    };
+
+    // Temporizadores de bloques A, B, C, D
+    const blockTimers = {
+      A: { secs: 30 * 60, running: false, interval: null },
+      B: { secs: 90 * 60, running: false, interval: null },
+      C: { secs: 45 * 60, running: false, interval: null },
+      D: { secs: 15 * 60, running: false, interval: null }
+    };
+
+    window.setBlockBSubtimer = function(mins, idx) {
+      resetBlockTimer('B', mins);
+      [1, 2, 3].forEach(n => {
+        document.getElementById(`subbtn-B-${n}`).className = n === idx
+          ? 'px-2 py-1.5 rounded-lg bg-indigo-600 text-white font-bold transition'
+          : 'px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold transition';
+      });
+    };
+
+    window.toggleBlockTimer = function(k) {
+      const t = blockTimers[k];
+      const btn = document.getElementById(`btn-timer-${k}`);
+      if (t.running) {
+        clearInterval(t.interval);
+        t.running = false;
+        btn.textContent = 'Reanudar';
+      } else {
+        t.running = true;
+        btn.textContent = 'Pausar';
+        t.interval = setInterval(() => {
+          if (t.secs > 0) {
+            t.secs--;
+            document.getElementById(`timer-display-${k}`).textContent = formatMMSS(t.secs);
+          } else {
+            clearInterval(t.interval);
+            t.running = false;
+            btn.textContent = 'Completado';
+            playChime();
+            showToast(`¡Bloque ${k} finalizado!`);
+          }
+        }, 1000);
+      }
+    };
+
+    window.resetBlockTimer = function(k, mins) {
+      const t = blockTimers[k];
+      clearInterval(t.interval);
+      t.running = false;
+      t.secs = mins * 60;
+      document.getElementById(`timer-display-${k}`).textContent = formatMMSS(t.secs);
+      document.getElementById(`btn-timer-${k}`).textContent = 'Iniciar';
+    };
+
+    // ==================== PESTAÑA 2: TEMARIO ====================
+    function renderTemario() {
+      const q = document.getElementById('filter-topic-search').value.toLowerCase().trim();
+      const phase = document.getElementById('filter-topic-phase').value;
+      const block = document.getElementById('filter-topic-block').value;
+      const status = document.getElementById('filter-topic-status').value;
+      const onlyNew = document.getElementById('filter-topic-new2026').checked;
+
+      const filtered = SYLLABUS_DATA.filter(t => {
+        const st = state.topics[t.code];
+        if (phase !== 'all' && String(t.phase) !== phase) return false;
+        if (block !== 'all' && t.block !== block) return false;
+        if (status !== 'all' && st.status !== status) return false;
+        if (onlyNew && !t.isNew2026) return false;
+        if (q && !`${t.code} ${t.title} ${t.points.join(' ')} ${t.newDetail}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const masteredCount = SYLLABUS_DATA.filter(t => state.topics[t.code].status === 'mastered').length;
+      document.getElementById('temario-stats-summary').textContent = `Mostrando ${filtered.length} de 34 · Dominados: ${masteredCount}/34`;
+
+      const statusColors = {
+        none: 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300',
+        studying: 'bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300',
+        reviewing: 'bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300',
+        mastered: 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+      };
+
+      const today = todayStr();
+      document.getElementById('temario-list').innerHTML = filtered.map(t => {
+        const st = state.topics[t.code];
+        const lv = LEVEL_GUIDES[t.level];
+        const reviewsHtml = st.day1 ? [
+          { k: 'd3', off: 2, lbl: 'Día 3', sub: 'Anki/Flashcards' },
+          { k: 'd7', off: 6, lbl: 'Día 7', sub: 'n.3 Más cae' },
+          { k: 'd16', off: 15, lbl: 'Día 16', sub: 'Errores_TAI' },
+          { k: 'd35', off: 34, lbl: 'Día 35', sub: 'Cruce temas' }
+        ].map(m => {
+          const dDate = addDays(st.day1, m.off);
+          const done = st.reviews[m.k];
+          const isOverdue = !done && dDate < today;
+          const isToday = !done && dDate === today;
+          return `
+            <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] cursor-pointer transition ${
+              done ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-300 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+              : isOverdue ? 'bg-rose-50 dark:bg-rose-500/10 border-rose-300 dark:border-rose-500/40 text-rose-700 dark:text-rose-300'
+              : isToday ? 'bg-amber-50 dark:bg-amber-500/10 border-amber-300 dark:border-amber-500/40 text-amber-800 dark:text-amber-300'
+              : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
+            }">
+              <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleTopicReview('${t.code}', '${m.k}')" class="rounded text-indigo-600" />
+              <div><div class="font-bold">${m.lbl} · ${formatDateES(dDate)}</div><div class="text-[10px] opacity-80">${m.sub}</div></div>
+            </label>`;
+        }).join('') : `<span class="text-xs text-slate-400">Marca el Día 1 para calcular la agenda 3-7-16-35 automáticamente.</span>`;
+
+        return `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="mono px-2 py-0.5 rounded-lg bg-slate-900 dark:bg-slate-800 text-white text-xs font-bold">${t.code}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${lv.badge}">${t.level}</span>
+                <h3 class="text-sm font-bold">${t.title}</h3>
+                ${t.isNew2026 ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">Nuevo 2026</span>' : ''}
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[11px] text-slate-500 dark:text-slate-400">Media: <strong>${t.avg}</strong>${t.sup4Avg ? ` (Sup.IV: ${t.sup4Avg})` : ''} · ${t.days}d</span>
+                <a href="${t.url}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-500/15 dark:hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 text-xs font-bold transition">📖 Apuntes</a>
+                <select onchange="setTopicStatus('${t.code}', this.value)" class="px-2.5 py-1 rounded-xl text-xs font-semibold border-0 cursor-pointer ${statusColors[st.status]}">
+                  <option value="none" ${st.status === 'none' ? 'selected' : ''}>⚪ Sin empezar</option>
+                  <option value="studying" ${st.status === 'studying' ? 'selected' : ''}>🔴 En estudio</option>
+                  <option value="reviewing" ${st.status === 'reviewing' ? 'selected' : ''}>🟡 En repaso</option>
+                  <option value="mastered" ${st.status === 'mastered' ? 'selected' : ''}>🟢 Dominado</option>
+                </select>
+              </div>
+            </div>
+
+            ${t.newDetail ? `<div class="text-[11px] font-semibold text-amber-700 dark:text-amber-300">✨ ${t.newDetail}</div>` : ''}
+
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-semibold text-slate-500">Día 1:</span>
+                <input type="date" value="${st.day1 || ''}" onchange="setTopicDay1('${t.code}', this.value)" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 flex-1">${reviewsHtml}</div>
+            </div>
+
+            <details class="group">
+              <summary class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 cursor-pointer select-none list-none flex items-center gap-1">
+                <span class="group-open:rotate-90 transition-transform inline-block">▸</span> Epígrafes clave (${t.points.length})
+              </summary>
+              <ul class="mt-2 pl-4 list-disc space-y-1 text-xs text-slate-600 dark:text-slate-300">
+                ${t.points.map(p => `<li>${p}</li>`).join('')}
+              </ul>
+            </details>
+          </div>`;
+      }).join('');
+    }
+
+    window.setTopicStatus = function(code, status) { state.topics[code].status = status; saveState(); renderAll(); };
+    window.setTopicDay1 = function(code, val) {
+      state.topics[code].day1 = val || null;
+      if (val && state.topics[code].status === 'none') state.topics[code].status = 'studying';
+      saveState(); renderAll();
+    };
+    window.toggleTopicReview = function(code, key) {
+      state.topics[code].reviews[key] = !state.topics[code].reviews[key];
+      const r = state.topics[code].reviews;
+      if (r.d3 && r.d7 && r.d16 && r.d35) state.topics[code].status = 'mastered';
+      saveState(); renderAll();
+    };
+
+    // ==================== PESTAÑA 3: ERRORES_TAI ====================
+    let errSubtab = 'active';
+    function populateErrorTopicSelects() {
+      const opts = SYLLABUS_DATA.map(t => `<option value="${t.code}">${t.code} · ${t.title}</option>`).join('');
+      document.getElementById('err-topic').innerHTML = opts;
+      document.getElementById('filter-err-topic').innerHTML = `<option value="all">Todos los temas</option>${opts}`;
+    }
+
+    function getFilteredErrors() {
+      const q = document.getElementById('filter-err-search').value.toLowerCase().trim();
+      const blk = document.getElementById('filter-err-block').value;
+      const top = document.getElementById('filter-err-topic').value;
+      return state.errors.filter(e => {
+        if (errSubtab === 'active' && e.mastered) return false;
+        if (errSubtab === 'mastered' && !e.mastered) return false;
+        const tObj = SYLLABUS_DATA.find(t => t.code === e.topic);
+        if (blk !== 'all' && tObj && tObj.block !== blk) return false;
+        if (top !== 'all' && e.topic !== top) return false;
+        if (q && !`${e.topic} ${e.concept} ${e.trap} ${e.rule}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    function renderErrores() {
+      document.getElementById('count-err-active').textContent = state.errors.filter(e => !e.mastered).length;
+      document.getElementById('count-err-mastered').textContent = state.errors.filter(e => e.mastered).length;
+      const list = getFilteredErrors();
+      const container = document.getElementById('errores-list');
+      if (list.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No hay errores en esta vista.</p>`;
+        return;
+      }
+      container.innerHTML = list.map(e => `
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="mono px-2 py-0.5 rounded-lg bg-indigo-600 text-white text-[11px] font-bold">${e.topic}</span>
+              <span class="text-sm font-bold">${e.concept}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-0.5 mr-1">
+                ${[1, 2, 3].map(n => `<span class="w-4 h-2 rounded-full ${e.hits >= n ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-700'}"></span>`).join('')}
+                <span class="text-[11px] font-bold ml-1">${e.hits}/3</span>
+              </div>
+              ${!e.mastered ? `
+                <button onclick="hitError('${e.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition">✓ Acertado hoy</button>
+                ${e.hits >= 3 ? `<button onclick="toggleMasterError('${e.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-bold">Mover a Superados</button>` : ''}
+                ${e.hits > 0 ? `<button onclick="resetErrorHits('${e.id}')" class="px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-[11px]" title="Reiniciar">↺</button>` : ''}
+              ` : `<button onclick="toggleMasterError('${e.id}')" class="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[11px] font-semibold">Reactivar</button>`}
+              <button onclick="deleteError('${e.id}')" class="px-2 py-1 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 text-xs">✕</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+            <div class="p-2.5 rounded-xl bg-rose-50/70 dark:bg-rose-500/10 border border-rose-200/70 dark:border-rose-500/20"><span class="font-bold text-rose-700 dark:text-rose-300">Trampa:</span> ${e.trap}</div>
+            <div class="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-500/10 border border-emerald-200/70 dark:border-emerald-500/20"><span class="font-bold text-emerald-700 dark:text-emerald-300">Regla exacta:</span> ${e.rule}</div>
+          </div>
+        </div>`).join('');
+    }
+
+    window.hitError = id => { const e = state.errors.find(x => x.id === id); if (e && e.hits < 3) e.hits++; saveState(); renderErrores(); };
+    window.resetErrorHits = id => { const e = state.errors.find(x => x.id === id); if (e) e.hits = 0; saveState(); renderErrores(); };
+    window.toggleMasterError = id => { const e = state.errors.find(x => x.id === id); if (e) { e.mastered = !e.mastered; if (!e.mastered) e.hits = 0; } saveState(); renderErrores(); };
+    window.deleteError = id => { state.errors = state.errors.filter(x => x.id !== id); saveState(); renderErrores(); };
+
+    // ==================== PESTAÑA 4: CHULETAS ====================
+    let activeChuleta = 'puertos';
+    let recallMode = false;
+
+    function renderChuletaTable(rows, col1, col2) {
+      const q = document.getElementById('filter-chuleta-search').value.toLowerCase().trim();
+      const filtered = rows.filter(r => !q || `${r[0]} ${r[1]}`.toLowerCase().includes(q));
+      if (filtered.length === 0) return `<p class="text-xs text-slate-400 p-4 text-center">Sin resultados para «${q}».</p>`;
+      return `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300">
+                  <th class="p-3 font-bold w-1/3">${col1}</th>
+                  <th class="p-3 font-bold">${col2}</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                ${filtered.map(r => `
+                  <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                    <td class="p-3 font-semibold text-slate-800 dark:text-slate-100">${r[0]}</td>
+                    <td onclick="this.classList.toggle('recall-hidden'); this.classList.toggle('recall-revealed')" class="p-3 mono text-[11px] sm:text-xs text-indigo-700 dark:text-indigo-300 ${recallMode ? 'recall-hidden' : 'recall-revealed'}">${r[1]}</td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    function renderChuletas() {
+      document.querySelectorAll('#chuletas-subtabs .chuleta-tab').forEach(btn => {
+        const act = btn.dataset.chuleta === activeChuleta;
+        btn.className = act
+          ? 'chuleta-tab px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap bg-indigo-600 text-white'
+          : 'chuleta-tab px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+      });
+
+      const container = document.getElementById('chuleta-content');
+      if (activeChuleta === 'puertos') {
+        container.innerHTML = renderChuletaTable(CHULETAS.puertos, 'Protocolo / Servicio', 'Puerto y Transporte');
+      } else if (activeChuleta === 'osi') {
+        container.innerHTML = renderChuletaTable(CHULETAS.osi, 'Capa OSI (F-E-R-T-S-P-A)', 'PDU · TCP/IP · Protocolos y Dispositivos');
+      } else if (activeChuleta === 'subnetting') {
+        container.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
+              <h3 class="text-sm font-bold">🧮 Calculadora IPv4 CIDR</h3>
+              <div class="flex gap-2">
+                <input id="calc-ipv4-input" type="text" value="10.30.16.0/20" placeholder="Ej. 172.19.50.0/27" class="flex-1 mono px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+                <button onclick="runIpv4Calc()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Calcular</button>
+              </div>
+              <div id="calc-ipv4-result" class="grid grid-cols-2 gap-2 text-xs"></div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
+              <h3 class="text-sm font-bold">🌐 Analizador IPv6</h3>
+              <div class="flex gap-2">
+                <input id="calc-ipv6-input" type="text" value="fe80::1a2b:3c4d" placeholder="Ej. fe80::1 o ff02::1" class="flex-1 mono px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+                <button onclick="runIpv6Calc()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Analizar</button>
+              </div>
+              <div id="calc-ipv6-result" class="space-y-1.5 text-xs"></div>
+            </div>
+          </div>
+          ${renderChuletaTable(CHULETAS.subnettingMasks, 'Prefijo / Bloque', 'Máscara, Salto y Hosts Útiles')}`;
+        runIpv4Calc();
+        runIpv6Calc();
+      } else if (activeChuleta === 'comandos') {
+        container.innerHTML = `
+          <div class="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/30 text-xs space-y-1.5">
+            <div class="font-bold text-indigo-800 dark:text-indigo-300">🛡️ Los 4 Filtros CPS en comandos + Letras clave</div>
+            <p class="text-slate-700 dark:text-slate-300"><strong>1)</strong> ¿Existe el verbo? (tacha inventados: <code>docker excise</code>, <code>systemctl autostart</code>) · <strong>2)</strong> ¿Es de esta plataforma? · <strong>3)</strong> ¿Cumple la restricción exacta? · <strong>4)</strong> ¿Orden y letras correctas? (<code>-P</code> scp vs <code>-p</code> ssh, <code>HOST:CONT</code>).</p>
+            <p class="mono text-[11px] text-indigo-700 dark:text-indigo-300">Flags top: -l (listen) · -t (TCP) · -u (UDP) · -n (numérico) · -p (PID/puerto) · -f (follow/force) · -r (recursivo) · -v (verbose)</p>
+          </div>
+          ${renderChuletaTable(CHULETAS.comandos, 'Plataforma (Supuesto IV)', 'Comandos Exactos')}`;
+      } else if (activeChuleta === 'http') {
+        container.innerHTML = renderChuletaTable(CHULETAS.http, 'Código / Método HTTP', 'Significado y Propiedades');
+      } else if (activeChuleta === 'raid') {
+        container.innerHTML = renderChuletaTable(CHULETAS.raid, 'Estándar / Nivel / Bloque II', 'Especificación Clave');
+      } else if (activeChuleta === 'normativa') {
+        container.innerHTML = `
+          <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-500/15 border border-amber-300 dark:border-amber-500/40 text-xs font-bold text-amber-900 dark:text-amber-200">
+            ⚠️ Verificar cifras literales y reformas vigentes con tus apuntes oficiales antes de memorizar.
+          </div>
+          ${renderChuletaTable(CHULETAS.normativa, 'Norma / Bloque I', 'Datos Clave y Plazos')}
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-2">
+            <label class="block text-xs font-bold">📝 Mis notas literales y reformas del Bloque I (editable)</label>
+            <textarea id="normativa-user-notes" rows="3" placeholder="Anota aquí artículos exactos, órganos o reformas verificadas..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">${state.normativaNotes || ''}</textarea>
+          </div>`;
+        document.getElementById('normativa-user-notes').addEventListener('input', e => { state.normativaNotes = e.target.value; saveState(); });
+      }
+    }
+
+    window.runIpv4Calc = function() {
+      const out = document.getElementById('calc-ipv4-result');
+      if (!out) return;
+      const raw = document.getElementById('calc-ipv4-input').value.trim();
+      const match = raw.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\/(\d{1,2})$/);
+      if (!match) { out.innerHTML = `<div class="col-span-2 text-rose-500">Formato inválido. Usa IP/CIDR (ej. 10.30.16.0/20).</div>`; return; }
+      const octs = [1, 2, 3, 4].map(i => parseInt(match[i], 10));
+      const cidr = parseInt(match[5], 10);
+      if (octs.some(o => o > 255) || cidr < 0 || cidr > 32) { out.innerHTML = `<div class="col-span-2 text-rose-500">Valores fuera de rango.</div>`; return; }
+
+      const ipInt = ((octs[0] << 24) | (octs[1] << 16) | (octs[2] << 8) | octs[3]) >>> 0;
+      const maskInt = cidr === 0 ? 0 : (0xffffffff << (32 - cidr)) >>> 0;
+      const wildInt = (~maskInt) >>> 0;
+      const netInt = (ipInt & maskInt) >>> 0;
+      const bcastInt = (netInt | wildInt) >>> 0;
+      const toIp = n => `${(n >>> 24) & 255}.${(n >>> 16) & 255}.${(n >>> 8) & 255}.${n & 255}`;
+      const total = Math.pow(2, 32 - cidr);
+      const usable = cidr >= 31 ? 0 : total - 2;
+      const critOct = Math.min(3, Math.floor(cidr / 8));
+      const maskOct = (maskInt >>> (24 - critOct * 8)) & 255;
+      const blockSize = 256 - maskOct;
+
+      const box = (k, v) => `<div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"><div class="text-[10px] text-slate-500">${k}</div><div class="mono font-bold text-indigo-600 dark:text-indigo-400">${v}</div></div>`;
+      out.innerHTML = [
+        box('Red', toIp(netInt)),
+        box('Broadcast', toIp(bcastInt)),
+        box('Máscara decimal', toIp(maskInt)),
+        box('Wildcard', toIp(wildInt)),
+        box('1.er Host útil', cidr >= 31 ? 'N/A' : toIp(netInt + 1)),
+        box('Último Host útil', cidr >= 31 ? 'N/A' : toIp(bcastInt - 1)),
+        box('Hosts útiles / Total', `${usable.toLocaleString('es-ES')} / ${total.toLocaleString('es-ES')}`),
+        box(`Tamaño bloque (Oct.${critOct + 1})`, `${blockSize}`)
+      ].join('');
+    };
+
+    window.runIpv6Calc = function() {
+      const out = document.getElementById('calc-ipv6-result');
+      if (!out) return;
+      const raw = document.getElementById('calc-ipv6-input').value.trim().toLowerCase();
+      try {
+        let parts = raw.split('::');
+        if (parts.length > 2) throw new Error();
+        let left = parts[0] ? parts[0].split(':') : [];
+        let right = parts[1] ? parts[1].split(':') : [];
+        let missing = 8 - (left.length + right.length);
+        if (parts.length === 1 && left.length !== 8) throw new Error();
+        if (missing < 0) throw new Error();
+        const full = [...left, ...Array(parts.length === 2 ? missing : 0).fill('0'), ...right].map(h => h.padStart(4, '0'));
+        const expanded = full.join(':');
+        let tipo = 'Unicast Global (2000::/3)';
+        if (expanded === '0000:0000:0000:0000:0000:0000:0000:0001') tipo = 'Loopback (::1)';
+        else if (/^fe[89ab]/.test(full[0])) tipo = 'Link-Local (fe80::/10)';
+        else if (/^f[cd]/.test(full[0])) tipo = 'Unique Local Address - ULA (fc00::/7)';
+        else if (full[0].startsWith('ff')) tipo = 'Multicast (ff00::/8)';
+        out.innerHTML = `
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"><div class="text-[10px] text-slate-500">Expandida</div><div class="mono text-[11px] font-bold break-all text-indigo-600 dark:text-indigo-400">${expanded}</div></div>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"><div class="text-[10px] text-slate-500">Tipo de prefijo</div><div class="font-bold text-emerald-600 dark:text-emerald-400">${tipo}</div></div>`;
+      } catch (e) {
+        out.innerHTML = `<div class="text-rose-500">Dirección IPv6 no válida.</div>`;
+      }
+    };
+
+    // ==================== PESTAÑA 5: SIMULACROS Y CRONÓMETRO ====================
+    function calcInapPart(right, wrong, maxQ, cutoff) {
+      const net = right - (wrong / 3);
+      let score50 = 0;
+      if (net >= cutoff) score50 = 25 + 25 * ((net - cutoff) / Math.max(0.01, maxQ - cutoff));
+      else if (net > 0) score50 = 25 * (net / Math.max(0.01, cutoff));
+      score50 = Math.max(0, Math.min(50, score50));
+      return { net, score50, apto: score50 >= 25 };
+    }
+
+    function updateSimLivePreview() {
+      const type = document.getElementById('sim-type').value;
+      const r1 = Number(document.getElementById('sim-right').value) || 0;
+      const w1 = Number(document.getElementById('sim-wrong').value) || 0;
+      const c1 = Number(document.getElementById('sim-cutoff').value) || (type === 'supuesto' ? 9.67 : 24);
+      const box = document.getElementById('sim-live-preview');
+
+      if (type === 'completo') {
+        const pTest = calcInapPart(r1, w1, 80, c1);
+        const r2 = Number(document.getElementById('sim-right2').value) || 0;
+        const w2 = Number(document.getElementById('sim-wrong2').value) || 0;
+        const c2 = Number(document.getElementById('sim-cutoff2').value) || 9.67;
+        const pSup = calcInapPart(r2, w2, 20, c2);
+        const total100 = pTest.score50 + pSup.score50;
+        const aptoBoth = pTest.apto && pSup.apto;
+        box.innerHTML = `
+          <div class="flex flex-wrap justify-between gap-2">
+            <span>Test: <strong class="mono">${pTest.net.toFixed(2)}</strong> → <strong class="mono ${pTest.apto ? 'text-emerald-500' : 'text-rose-500'}">${pTest.score50.toFixed(2)}/50</strong></span>
+            <span>Supuesto: <strong class="mono">${pSup.net.toFixed(2)}</strong> → <strong class="mono ${pSup.apto ? 'text-emerald-500' : 'text-rose-500'}">${pSup.score50.toFixed(2)}/50</strong></span>
+          </div>
+          <div class="flex items-center justify-between pt-1 border-t border-slate-200 dark:border-slate-800">
+            <span>Total ejercicio: <strong class="mono text-base">${total100.toFixed(2)} / 100</strong></span>
+            <span class="px-2 py-0.5 rounded-full font-bold ${aptoBoth ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300'}">${aptoBoth ? 'APTO (Ambas partes)' : 'NO APTO (Eliminatorio)'}</span>
+          </div>`;
+      } else {
+        const res = calcInapPart(r1, w1, type === 'supuesto' ? 20 : 80, c1);
+        box.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span>Neta: <strong class="mono">${res.net.toFixed(2)}</strong></span>
+            <span>Nota /50: <strong class="mono text-base ${res.apto ? 'text-emerald-500' : 'text-rose-500'}">${res.score50.toFixed(2)}</strong></span>
+            <span class="px-2 py-0.5 rounded-full font-bold ${res.apto ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300'}">${res.apto ? 'APTO' : 'NO APTO'}</span>
+          </div>`;
+      }
+    }
+
+    function renderSimulacros() {
+      updateSimLivePreview();
+
+      document.getElementById('sim-milestones-list').innerHTML = state.milestones.map(m => `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+          <label class="flex items-center gap-2 cursor-pointer min-w-0">
+            <input type="checkbox" ${m.done ? 'checked' : ''} onchange="toggleMilestone('${m.id}')" class="rounded text-indigo-600" />
+            <span class="text-xs font-semibold truncate ${m.done ? 'line-through text-slate-400' : ''}">${m.name}</span>
+          </label>
+          <div class="flex items-center gap-1.5 shrink-0">
+            ${m.url ? `<a href="${m.url}" target="_blank" rel="noopener" class="text-[11px] text-cyan-600 dark:text-cyan-400 font-bold">Abrir</a>` : ''}
+            <button onclick="prefillSimName('${m.name}', '${m.type}')" class="text-[11px] text-indigo-600 dark:text-indigo-400 font-bold">Anotar →</button>
+          </div>
+        </div>`).join('');
+
+      const hist = document.getElementById('sim-history-list');
+      if (state.simulations.length === 0) {
+        hist.innerHTML = `<p class="text-xs text-slate-400 italic">Aún no has registrado simulacros.</p>`;
+      } else {
+        hist.innerHTML = [...state.simulations].reverse().map(s => `
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+            <div>
+              <span class="font-bold">${s.name}</span>
+              <span class="text-slate-400 ml-2">${formatDateES(s.date)} · ${s.type === 'supuesto' ? 'Supuesto 20' : s.type === 'test' ? 'Test 80' : 'Completo 80+20'}</span>
+              <div class="text-[11px] text-slate-500 mt-0.5">${s.detail}</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="mono font-bold text-sm ${s.apto ? 'text-emerald-500' : 'text-rose-500'}">${s.displayScore}</span>
+              <button onclick="deleteSim('${s.id}')" class="text-rose-500 px-1.5">✕</button>
+            </div>
+          </div>`).join('');
+      }
+
+      // Gráfica SVG
+      const chartType = document.getElementById('filter-chart-type').value;
+      const pts = [];
+      state.simulations.forEach(s => {
+        if (chartType === 'supuesto' && (s.type === 'supuesto' || s.type === 'completo')) {
+          pts.push({ val: s.type === 'completo' ? s.supScore50 : s.score50 });
+        } else if (chartType === 'test' && (s.type === 'test' || s.type === 'completo')) {
+          pts.push({ val: s.type === 'completo' ? s.testScore50 : s.score50 });
+        }
+      });
+
+      const chartBox = document.getElementById('sim-chart-container');
+      if (pts.length === 0) {
+        chartBox.innerHTML = `<span class="text-xs text-slate-400">Registra resultados para ver tu evolución sobre 50.</span>`;
+        return;
+      }
+      const W = 400, H = 160, pad = 24;
+      const yPos = v => H - pad - ((v / 50) * (H - 2 * pad));
+      const xPos = i => pts.length === 1 ? W / 2 : pad + (i * ((W - 2 * pad) / (pts.length - 1)));
+      const poly = pts.map((p, i) => `${xPos(i)},${yPos(p.val)}`).join(' ');
+      chartBox.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-full">
+          <line x1="${pad}" y1="${yPos(25)}" x2="${W - pad}" y2="${yPos(25)}" stroke="#f59e0b" stroke-dasharray="4 4" stroke-width="1.5" />
+          <text x="${W - pad}" y="${yPos(25) - 4}" fill="#f59e0b" font-size="9" text-anchor="end">Corte 25,00</text>
+          <polyline fill="none" stroke="#6366f1" stroke-width="2.5" points="${poly}" />
+          ${pts.map((p, i) => `
+            <circle cx="${xPos(i)}" cy="${yPos(p.val)}" r="4" fill="${p.val >= 25 ? '#10b981' : '#f43f5e'}" />
+            <text x="${xPos(i)}" y="${yPos(p.val) - 8}" fill="currentColor" font-size="9" text-anchor="middle">${p.val.toFixed(1)}</text>
+          `).join('')}
+        </svg>`;
+    }
+
+    window.toggleMilestone = id => { const m = state.milestones.find(x => x.id === id); if (m) m.done = !m.done; saveState(); renderSimulacros(); };
+    window.prefillSimName = (name, type) => {
+      document.getElementById('sim-name').value = name;
+      const sel = document.getElementById('sim-type');
+      sel.value = type;
+      sel.dispatchEvent(new Event('change'));
+      document.getElementById('sim-name').focus();
+    };
+    window.deleteSim = id => { state.simulations = state.simulations.filter(x => x.id !== id); saveState(); renderSimulacros(); };
+
+    // Cronómetro Táctico Dual
+    const EXAM_SEGMENTS_45 = [
+      { label: '1. Lectura y subrayado', mins: 4 },
+      { label: '2. Mapa / Tabla VLSM', mins: 5 },
+      { label: '3. 1.ª pasada rápida', mins: 15 },
+      { label: '4. 2.ª pasada cálculos', mins: 12 },
+      { label: '5. Las 5 reservas', mins: 5 },
+      { label: '6. Revisión de hoja', mins: 4 }
+    ];
+    const EXAM_SEGMENTS_120 = [
+      { label: '1. Supuesto primero', mins: 45 },
+      { label: '2. Test 1.ª pasada', mins: 50 },
+      { label: '3. Test 2.ª pasada (descarte)', mins: 20 },
+      { label: '4. Repaso de marcas', mins: 5 }
+    ];
+
+    let examMode = 'supuesto';
+    let examTimer = { running: false, interval: null, totalSecs: 45 * 60, elapsedSecs: 0, lastSegIdx: 0 };
+
+    function getActiveExamSegments() { return examMode === 'supuesto' ? EXAM_SEGMENTS_45 : EXAM_SEGMENTS_120; }
+
+    function renderExamTimerUI() {
+      const segs = getActiveExamSegments();
+      const remTotal = Math.max(0, examTimer.totalSecs - examTimer.elapsedSecs);
+      document.getElementById('exam-timer-display').textContent = formatMMSS(remTotal);
+
+      let acc = 0, curIdx = segs.length - 1, segRem = 0;
+      for (let i = 0; i < segs.length; i++) {
+        const sDur = segs[i].mins * 60;
+        if (examTimer.elapsedSecs < acc + sDur) {
+          curIdx = i;
+          segRem = (acc + sDur) - examTimer.elapsedSecs;
+          break;
+        }
+        acc += sDur;
+      }
+
+      if (curIdx !== examTimer.lastSegIdx && examTimer.running) {
+        examTimer.lastSegIdx = curIdx;
+        playChime();
+        showToast(`Cambio de tramo: ${segs[curIdx].label}`);
+      }
+
+      document.getElementById('exam-segment-label').textContent = segs[curIdx].label;
+      document.getElementById('exam-segment-remaining').textContent = `Restante en este tramo: ${formatMMSS(segRem)}`;
+
+      const gridCols = segs.length === 4 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6';
+      const segContainer = document.getElementById('exam-segments-list');
+      segContainer.className = `grid ${gridCols} gap-2`;
+      segContainer.innerHTML = segs.map((s, idx) => `
+        <div class="p-2 rounded-xl border text-[11px] transition ${
+          idx === curIdx ? 'bg-indigo-600 text-white border-indigo-600 font-bold shadow-sm'
+          : idx < curIdx ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+          : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-500'
+        }">
+          <div class="truncate">${s.label}</div>
+          <div class="mono text-[10px] opacity-80">${s.mins} min</div>
+        </div>`).join('');
+    }
+
+    function resetExamTimer() {
+      clearInterval(examTimer.interval);
+      examTimer.running = false;
+      examTimer.totalSecs = (examMode === 'supuesto' ? 45 : 120) * 60;
+      examTimer.elapsedSecs = 0;
+      examTimer.lastSegIdx = 0;
+      document.getElementById('btn-exam-start').textContent = 'Iniciar Cronómetro';
+      renderExamTimerUI();
+    }
+
+    // ==================== MODAL 15 MINUTOS ====================
+    let fcIndex = 0;
+    function render15MinModal() {
+      // Temas con Día 3 pendiente
+      const today = todayStr();
+      const d3Pending = SYLLABUS_DATA.filter(t => {
+        const st = state.topics[t.code];
+        return st && st.day1 && !st.reviews.d3 && addDays(st.day1, 2) <= today;
+      });
+      document.getElementById('day3-pending-badges').innerHTML = d3Pending.length > 0
+        ? d3Pending.map(t => `<button onclick="completeReview('${t.code}','d3'); render15MinModal();" class="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[11px] font-bold">✓ Marcar Día 3: ${t.code}</button>`).join('')
+        : `<span class="text-[11px] text-slate-400">Sin temas con Día 3 vencido hoy · Repasa tus tarjetas activas:</span>`;
+
+      const fcs = state.flashcards;
+      if (fcs.length > 0) {
+        fcIndex = (fcIndex + fcs.length) % fcs.length;
+        const cur = fcs[fcIndex];
+        document.getElementById('fc-badge').textContent = cur.topic || 'TAI 2026';
+        document.getElementById('fc-counter').textContent = `${fcIndex + 1} / ${fcs.length}`;
+        document.getElementById('fc-question').textContent = cur.q;
+        const ans = document.getElementById('fc-answer');
+        ans.textContent = cur.a;
+        ans.classList.add('hidden');
+      }
+      renderRandom5Errors();
+      render15MinQuickTable();
+    }
+
+    function renderRandom5Errors() {
+      const actives = state.errors.filter(e => !e.mastered);
+      const shuffled = [...actives].sort(() => Math.random() - 0.5).slice(0, 5);
+      const box = document.getElementById('random-5-errors');
+      if (shuffled.length === 0) { box.innerHTML = `<p class="text-xs text-slate-400">No hay errores activos pendientes.</p>`; return; }
+      box.innerHTML = shuffled.map(e => `
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <div><span class="mono font-bold text-indigo-600 dark:text-indigo-400">${e.topic}</span> · <strong>${e.concept}</strong></div>
+            <button onclick="hitError('${e.id}'); renderRandom5Errors();" class="px-2 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold">✓ Acertado hoy</button>
+          </div>
+          <p class="text-slate-500">Trampa: ${e.trap}</p>
+          <button onclick="this.nextElementSibling.classList.toggle('hidden')" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">👁️ Tocar para revelar regla exacta</button>
+          <div class="hidden p-2 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-medium">${e.rule}</div>
+        </div>`).join('');
+    }
+    window.renderRandom5Errors = renderRandom5Errors;
+    window.render15MinModal = render15MinModal;
+
+    function render15MinQuickTable() {
+      const sel = document.getElementById('select-15min-table').value;
+      const rows = sel === 'puertos' ? CHULETAS.puertos.slice(0, 12)
+        : sel === 'osi' ? CHULETAS.osi
+        : CHULETAS.subnettingMasks.slice(7, 14);
+      document.getElementById('quick-15min-table').innerHTML = `
+        <table class="w-full text-left text-xs">
+          <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+            ${rows.map(r => `<tr><td class="p-2 font-semibold">${r[0]}</td><td class="p-2 mono text-[11px] text-indigo-600 dark:text-indigo-400">${r[1]}</td></tr>`).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    // ==================== ARRANQUE Y EVENTOS ====================
+    function renderAll() {
+      renderHeader();
+      renderHoy();
+      renderTemario();
+      renderErrores();
+      renderChuletas();
+      renderSimulacros();
+      renderExamTimerUI();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      populateErrorTopicSelects();
+      switchTab('hoy');
+      renderAll();
+      initFirebase();
+
+      document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+      document.getElementById('btn-toggle-theme').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        applyTheme();
+        saveState();
+      });
+
+      // Fecha examen
+      document.getElementById('btn-edit-exam-date').addEventListener('click', () => {
+        document.getElementById('input-exam-date-modal').value = state.examDate;
+        document.getElementById('modal-exam-date').classList.remove('hidden');
+      });
+      document.getElementById('btn-cancel-exam-date').addEventListener('click', () => document.getElementById('modal-exam-date').classList.add('hidden'));
+      document.getElementById('btn-save-exam-date').addEventListener('click', () => {
+        const val = document.getElementById('input-exam-date-modal').value;
+        if (val) { state.examDate = val; saveState(); renderHeader(); }
+        document.getElementById('modal-exam-date').classList.add('hidden');
+      });
+
+      // Exportar / Importar JSON
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `tai-age-2026-backup-${todayStr()}.json`;
+        a.click();
+        showToast('Copia JSON exportada (guárdala en iCloud Drive)');
+      });
+      document.getElementById('input-import-json').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            mergeState(JSON.parse(ev.target.result));
+            saveState();
+            renderAll();
+            showToast('Copia JSON importada correctamente');
+          } catch (err) { showToast('Error: archivo JSON no válido'); }
+        };
+        reader.readAsText(file);
+      });
+
+      // Hoy
+      document.getElementById('input-start-date').addEventListener('change', e => {
+        if (e.target.value) { state.startDate = e.target.value; state.calendarOffsetDays = 0; saveState(); renderHoy(); }
+      });
+      document.getElementById('btn-delay-day').addEventListener('click', () => { state.calendarOffsetDays++; saveState(); renderHoy(); showToast('Calendario desplazado +1 día hábil'); });
+      document.getElementById('btn-advance-day').addEventListener('click', () => { state.calendarOffsetDays--; saveState(); renderHoy(); showToast('Calendario adelantado 1 día hábil'); });
+      ['A', 'B', 'C', 'D'].forEach(k => document.getElementById(`chk-block-${k}`).addEventListener('change', e => { state.dailyBlocks[k] = e.target.checked; saveState(); }));
+      document.getElementById('btn-toggle-quick-drill').addEventListener('click', () => {
+        const p = document.getElementById('quick-drill-panel');
+        p.classList.toggle('hidden');
+        if (!p.classList.contains('hidden') && !document.getElementById('quick-drill-question').textContent) generateQuickDrill('subnet');
+      });
+      document.getElementById('btn-close-today').addEventListener('click', () => {
+        if (state.lastClosedDate !== todayStr()) {
+          state.streak++;
+          state.lastClosedDate = todayStr();
+          ['A', 'B', 'C', 'D'].forEach(k => state.dailyBlocks[k] = true);
+          saveState(); renderAll(); playChime();
+          showToast(`¡Sesión cerrada! Racha: ${state.streak} días 🔥`);
+        } else showToast('Ya cerraste la sesión de hoy.');
+      });
+
+      // Temario
+      ['filter-topic-search', 'filter-topic-phase', 'filter-topic-block', 'filter-topic-status', 'filter-topic-new2026'].forEach(id => document.getElementById(id).addEventListener('input', renderTemario));
+
+      // Errores
+      document.getElementById('form-add-error').addEventListener('submit', e => {
+        e.preventDefault();
+        state.errors.unshift({
+          id: 'err-' + Date.now(),
+          topic: document.getElementById('err-topic').value,
+          concept: document.getElementById('err-concept').value.trim(),
+          trap: document.getElementById('err-trap').value.trim(),
+          rule: document.getElementById('err-rule').value.trim(),
+          hits: 0, mastered: false
+        });
+        e.target.reset(); saveState(); renderErrores(); showToast('Error guardado en Errores_TAI');
+      });
+      document.getElementById('btn-err-subtab-active').addEventListener('click', () => {
+        errSubtab = 'active';
+        document.getElementById('btn-err-subtab-active').className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 shadow-sm';
+        document.getElementById('btn-err-subtab-mastered').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400';
+        renderErrores();
+      });
+      document.getElementById('btn-err-subtab-mastered').addEventListener('click', () => {
+        errSubtab = 'mastered';
+        document.getElementById('btn-err-subtab-mastered').className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 shadow-sm';
+        document.getElementById('btn-err-subtab-active').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400';
+        renderErrores();
+      });
+      ['filter-err-search', 'filter-err-block', 'filter-err-topic'].forEach(id => document.getElementById(id).addEventListener('input', renderErrores));
+      document.getElementById('btn-copy-notebooklm').addEventListener('click', () => {
+        const list = getFilteredErrors();
+        if (list.length === 0) return showToast('No hay errores filtrados para copiar');
+        const txt = "Genera un test trampa tipo examen TAI AGE 2026 (con penalización -1/3 y opciones distractoras estilo CPS) basado en mis siguientes errores activos:\n\nTema | Concepto | Trampa | Regla exacta\n" + list.map(e => `${e.topic} | ${e.concept} | ${e.trap} | ${e.rule}`).join('\n');
+        copyTextToClipboard(txt, 'Errores copiados con prompt para NotebookLM / Chat');
+      });
+
+      // Chuletas
+      document.querySelectorAll('#chuletas-subtabs .chuleta-tab').forEach(btn => btn.addEventListener('click', () => { activeChuleta = btn.dataset.chuleta; renderChuletas(); }));
+      document.getElementById('filter-chuleta-search').addEventListener('input', renderChuletas);
+      document.getElementById('btn-toggle-recall').addEventListener('click', () => {
+        recallMode = !recallMode;
+        document.getElementById('btn-toggle-recall').textContent = `👁️ Modo Repaso: ${recallMode ? 'ON' : 'OFF'}`;
+        document.getElementById('btn-recall-reveal-all').classList.toggle('hidden', !recallMode);
+        document.getElementById('btn-recall-hide-all').classList.toggle('hidden', !recallMode);
+        renderChuletas();
+      });
+      document.getElementById('btn-recall-reveal-all').addEventListener('click', () => document.querySelectorAll('#chuleta-content td.recall-hidden').forEach(td => { td.classList.remove('recall-hidden'); td.classList.add('recall-revealed'); }));
+      document.getElementById('btn-recall-hide-all').addEventListener('click', () => document.querySelectorAll('#chuleta-content td.recall-revealed').forEach(td => { td.classList.remove('recall-revealed'); td.classList.add('recall-hidden'); }));
+
+      // Simulacros
+      document.getElementById('sim-type').addEventListener('change', e => {
+        const v = e.target.value;
+        const p2 = document.getElementById('sim-part2-fields');
+        const lbl1 = document.getElementById('lbl-sim-r1');
+        const discBtn = document.getElementById('btn-cutoff-disc');
+        if (v === 'supuesto') {
+          p2.classList.add('hidden');
+          lbl1.textContent = 'Aciertos';
+          document.getElementById('sim-cutoff').value = '9.67';
+          document.getElementById('sim-right').value = '13';
+          document.getElementById('sim-wrong').value = '4';
+          document.getElementById('sim-blank').value = '3';
+          discBtn.classList.remove('hidden');
+        } else if (v === 'test') {
+          p2.classList.add('hidden');
+          lbl1.textContent = 'Aciertos Test';
+          document.getElementById('sim-cutoff').value = '24.00';
+          document.getElementById('sim-right').value = '48';
+          document.getElementById('sim-wrong').value = '15';
+          document.getElementById('sim-blank').value = '17';
+          discBtn.classList.add('hidden');
+        } else {
+          p2.classList.remove('hidden');
+          lbl1.textContent = 'Aciertos Test';
+          document.getElementById('sim-cutoff').value = '24.00';
+          document.getElementById('sim-right').value = '48';
+          document.getElementById('sim-wrong').value = '15';
+          document.getElementById('sim-blank').value = '17';
+          discBtn.classList.add('hidden');
+        }
+        updateSimLivePreview();
+      });
+      document.getElementById('btn-cutoff-disc').addEventListener('click', () => {
+        document.getElementById('sim-cutoff').value = '6.00';
+        updateSimLivePreview();
+      });
+      ['sim-right', 'sim-wrong', 'sim-blank', 'sim-cutoff', 'sim-right2', 'sim-wrong2', 'sim-blank2', 'sim-cutoff2'].forEach(id => document.getElementById(id).addEventListener('input', updateSimLivePreview));
+      document.getElementById('filter-chart-type').addEventListener('change', renderSimulacros);
+
+      document.getElementById('form-add-sim').addEventListener('submit', e => {
+        e.preventDefault();
+        const type = document.getElementById('sim-type').value;
+        const name = document.getElementById('sim-name').value.trim();
+        const r1 = Number(document.getElementById('sim-right').value) || 0;
+        const w1 = Number(document.getElementById('sim-wrong').value) || 0;
+        const b1 = Number(document.getElementById('sim-blank').value) || 0;
+        const c1 = Number(document.getElementById('sim-cutoff').value) || 9.67;
+
+        let entry = { id: 'sim-' + Date.now(), name, date: todayStr(), type };
+        if (type === 'completo') {
+          const pT = calcInapPart(r1, w1, 80, c1);
+          const r2 = Number(document.getElementById('sim-right2').value) || 0;
+          const w2 = Number(document.getElementById('sim-wrong2').value) || 0;
+          const c2 = Number(document.getElementById('sim-cutoff2').value) || 9.67;
+          const pS = calcInapPart(r2, w2, 20, c2);
+          entry.testScore50 = pT.score50;
+          entry.supScore50 = pS.score50;
+          entry.apto = pT.apto && pS.apto;
+          entry.displayScore = `${(pT.score50 + pS.score50).toFixed(2)} / 100`;
+          entry.detail = `Test: ${pT.net.toFixed(2)} (${pT.score50.toFixed(2)}/50) · Supuesto: ${pS.net.toFixed(2)} (${pS.score50.toFixed(2)}/50)`;
+        } else {
+          const res = calcInapPart(r1, w1, type === 'supuesto' ? 20 : 80, c1);
+          entry.score50 = res.score50;
+          entry.apto = res.apto;
+          entry.displayScore = `${res.score50.toFixed(2)} / 50`;
+          entry.detail = `A: ${r1} · E: ${w1} · B: ${b1} · Neta: ${res.net.toFixed(2)} (Corte: ${c1})`;
+        }
+
+        state.simulations.push(entry);
+        const ms = state.milestones.find(m => m.name === name);
+        if (ms) ms.done = true;
+        saveState(); renderSimulacros();
+        showToast(`Simulacro guardado (${entry.displayScore})`);
+      });
+
+      // Cronómetro Dual
+      document.getElementById('btn-mode-supuesto').addEventListener('click', () => {
+        examMode = 'supuesto';
+        document.getElementById('btn-mode-supuesto').className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 shadow-sm';
+        document.getElementById('btn-mode-completo').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400';
+        resetExamTimer();
+      });
+      document.getElementById('btn-mode-completo').addEventListener('click', () => {
+        examMode = 'completo';
+        document.getElementById('btn-mode-completo').className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 shadow-sm';
+        document.getElementById('btn-mode-supuesto').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400';
+        resetExamTimer();
+      });
+      document.getElementById('btn-exam-start').addEventListener('click', () => {
+        if (!document.getElementById('chk-paso-0').checked) {
+          showToast('⚠️ Marca primero el PASO 0 obligatorio antes de iniciar');
+          return;
+        }
+        const btn = document.getElementById('btn-exam-start');
+        if (examTimer.running) {
+          clearInterval(examTimer.interval); examTimer.running = false; btn.textContent = 'Reanudar';
+        } else {
+          examTimer.running = true; btn.textContent = 'Pausar';
+          examTimer.interval = setInterval(() => {
+            if (examTimer.elapsedSecs < examTimer.totalSecs) { examTimer.elapsedSecs++; renderExamTimerUI(); }
+            else { clearInterval(examTimer.interval); examTimer.running = false; btn.textContent = 'Finalizado'; playChime(); showToast('⏱️ ¡Tiempo de examen finalizado!'); }
+          }, 1000);
+        }
+      });
+      document.getElementById('btn-exam-next-seg').addEventListener('click', () => {
+        const segs = getActiveExamSegments();
+        let acc = 0;
+        for (let i = 0; i < segs.length; i++) {
+          acc += segs[i].mins * 60;
+          if (examTimer.elapsedSecs < acc) {
+            examTimer.elapsedSecs = Math.min(examTimer.totalSecs, acc);
+            examTimer.lastSegIdx = Math.min(segs.length - 1, i + 1);
+            playChime();
+            renderExamTimerUI();
+            break;
+          }
+        }
+      });
+      document.getElementById('btn-exam-reset').addEventListener('click', resetExamTimer);
+
+      // Modal 15 min
+      document.getElementById('btn-open-15min').addEventListener('click', () => { document.getElementById('modal-15min').classList.remove('hidden'); render15MinModal(); });
+      document.getElementById('btn-close-15min').addEventListener('click', () => document.getElementById('modal-15min').classList.add('hidden'));
+      document.getElementById('fc-viewer').addEventListener('click', () => document.getElementById('fc-answer').classList.toggle('hidden'));
+      document.getElementById('btn-fc-again').addEventListener('click', () => {
+        if (state.flashcards.length > 1) {
+          const [cur] = state.flashcards.splice(fcIndex, 1);
+          state.flashcards.push(cur);
+        }
+        render15MinModal();
+      });
+      document.getElementById('btn-fc-know').addEventListener('click', () => { fcIndex++; render15MinModal(); });
+      document.getElementById('btn-toggle-add-fc').addEventListener('click', () => document.getElementById('form-add-fc').classList.toggle('hidden'));
+      document.getElementById('form-add-fc').addEventListener('submit', e => {
+        e.preventDefault();
+        state.flashcards.unshift({ id: 'fc-' + Date.now(), topic: 'Propia', q: document.getElementById('fc-q').value.trim(), a: document.getElementById('fc-a').value.trim() });
+        e.target.reset(); document.getElementById('form-add-fc').classList.add('hidden'); fcIndex = 0;
+        saveState(); render15MinModal(); showToast('Tarjeta añadida');
+      });
+      document.getElementById('input-import-anki').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const lines = ev.target.result.split(/\r?\n/).filter(l => l.includes('\t') || l.includes(';'));
+          let added = 0;
+          lines.forEach(l => {
+            const sep = l.includes('\t') ? '\t' : ';';
+            const [q, a] = l.split(sep);
+            if (q && a) { state.flashcards.unshift({ id: 'anki-' + Date.now() + Math.random(), topic: 'Anki', q: q.trim(), a: a.trim() }); added++; }
+          });
+          fcIndex = 0; saveState(); render15MinModal(); showToast(`${added} tarjetas importadas desde Anki`);
+        };
+        reader.readAsText(file);
+      });
+      document.getElementById('btn-refresh-random-err').addEventListener('click', renderRandom5Errors);
+      document.getElementById('select-15min-table').addEventListener('change', render15MinQuickTable);
+    });
+  </script>
+</body>
+</html>
